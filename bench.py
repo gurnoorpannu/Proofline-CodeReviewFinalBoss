@@ -1,0 +1,337 @@
+"""Run AI pull request reviewers on the review cases and record every attempt.
+
+    python3 bench.py setup   PROVIDER                 create its private run repository
+    python3 bench.py open    PROVIDER [--cases ..] [--condition code|snapshot] [--run r1]
+    python3 bench.py collect [PROVIDER]               save first responses that have settled
+    python3 bench.py mark    ATTEMPT STATUS --note ..  quota / error / not-installed
+    python3 bench.py status                           list attempts
+    python3 bench.py blind                            write provider-hidden reviews for grading
+    python3 bench.py table                            print the coverage table
+
+Every command can be re-run. Finished attempts are skipped, so an interrupted run resumes
+where it stopped. Needs Python 3.10+, git, and the GitHub CLI signed in. See PROTOCOL.md.
+"""
+
+import argparse
+import json
+import re
+import secrets
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RESULTS = ROOT / "results"
+ATTEMPTS = RESULTS / "attempts"
+EVIDENCE = RESULTS / "evidence"
+GRADING = ROOT / "grading"
+CACHE = ROOT / ".cache" / "upstream.git"
+UPSTREAM = "https://github.com/prooflinedev/ai-review-benchmarks.git"
+
+BASE = "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a"  # upstream pilot/base
+HEADS = {  # upstream pilot/NN, pinned so a moved branch can't change the batch
+    "01": "b42257746fa78caad922340082a2a27ed00cdeb8",
+    "02": "9d551b83dc3a9b0c30868859ea97feef934e7b9b",
+    "03": "6cca1e909a083c5a7f3fefc60ba637c2c84c411c",
+    "04": "420baea889887b127f1c87d99f728e40f7664996",
+    "05": "1f6f2a4d891c1481ae09c816fac4edcf361c45f1",
+    "06": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+    "07": "68ef658388c5cc9ec890d030918fb6a0b36ea369",
+    "08": "f869d7c350ead2a39bbb37b1e5b24aa4cbaa790a",
+}
+SNAPSHOT_CASES = {"04", "05", "06"}
+WINDOW = timedelta(minutes=60)
+SETTLE = timedelta(minutes=10)
+IGNORED_BOTS = {"github-actions[bot]", "dependabot[bot]"}
+FINAL = {"reviewed", "no-response", "quota", "error", "not-installed"}
+
+
+# --- plumbing (tests replace these two) ---------------------------------------------------
+
+def run(*cmd, input=None):
+    return subprocess.run(cmd, input=input, capture_output=True, text=True, check=True).stdout
+
+
+def gh_json(*args):
+    out = run("gh", *args)
+    return json.loads(out) if out.strip() else None
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def stamp(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse(ts):
+    return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+# --- ledger: one JSON file per attempt, written atomically ----------------------------------
+
+def attempt_id(provider, case, condition, run_id):
+    return f"{provider}--{case}--{condition}--{run_id}"
+
+
+def load(aid):
+    path = ATTEMPTS / f"{aid}.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def save(attempt):
+    ATTEMPTS.mkdir(parents=True, exist_ok=True)
+    path = ATTEMPTS / f"{attempt['id']}.json"
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(attempt, indent=2) + "\n")
+    tmp.replace(path)
+
+
+def all_attempts():
+    return [json.loads(p.read_text()) for p in sorted(ATTEMPTS.glob("*.json"))]
+
+
+def providers():
+    return json.loads((ROOT / "providers.json").read_text())
+
+
+# --- commands -----------------------------------------------------------------------------
+
+def upstream():
+    """A local bare mirror of the upstream pilot branches."""
+    if not CACHE.exists():
+        run("git", "init", "-q", "--bare", str(CACHE))
+    run("git", "-C", str(CACHE), "fetch", "-q", UPSTREAM, "+refs/heads/pilot/*:refs/heads/pilot/*")
+    return str(CACHE)
+
+
+def push(repo, sha, branch):
+    run("git", "-C", upstream(), "push", "-q", "--force",
+        f"https://github.com/{repo}.git", f"{sha}:refs/heads/{branch}")
+
+
+def cmd_setup(provider):
+    repo = providers()[provider]["repo"]
+    try:
+        run("gh", "repo", "view", repo, "--json", "name")
+    except subprocess.CalledProcessError:
+        run("gh", "repo", "create", repo, "--private",
+            "--description", "AI review benchmark run repository (app only)")
+    push(repo, BASE, "main")
+    print(f"{repo}: main = pilot/base {BASE[:12]}")
+    print(f"Next: install the {provider} reviewer on {repo} only, then: python3 bench.py open {provider}")
+
+
+def pr_body(case, condition):
+    body = (ROOT / "cases" / case / "body.md").read_text().strip()
+    if condition == "snapshot":
+        body += "\n\n## Deployment snapshot\n\n" + (ROOT / "cases" / case / "evidence.md").read_text().strip()
+    return body + "\n"
+
+
+def cmd_open(provider, cases, condition, run_id):
+    cfg = providers()[provider]
+    repo = cfg["repo"]
+    for case in cases:
+        if condition == "snapshot" and case not in SNAPSHOT_CASES:
+            continue
+        aid = attempt_id(provider, case, condition, run_id)
+        if load(aid):
+            print(f"{aid}: already recorded, skipping")
+            continue
+        branch = f"{run_id}-{condition}/{case}"
+        push(repo, HEADS[case], branch)
+        # A PR that exists without an attempt file means an earlier run stopped here: reuse it.
+        found = gh_json("pr", "list", "-R", repo, "--head", branch, "--state", "all",
+                        "--json", "number,url")
+        if found:
+            number, url = found[0]["number"], found[0]["url"]
+        else:
+            title = (ROOT / "cases" / case / "title.txt").read_text().strip()
+            url = run("gh", "pr", "create", "-R", repo, "--base", "main", "--head", branch,
+                      "--title", title, "--body-file", "-", input=pr_body(case, condition)).strip()
+            number = int(url.rstrip("/").rsplit("/", 1)[1])
+        if cfg.get("trigger"):
+            run("gh", "pr", "comment", str(number), "-R", repo, "--body", cfg["trigger"])
+        save({
+            "id": aid, "provider": provider, "case": case, "condition": condition, "run": run_id,
+            "repeat": run_id != "r1", "repo": repo, "pr": number, "url": url,
+            "base": BASE, "head": HEADS[case], "trigger": cfg.get("trigger") or "auto on PR open",
+            "plan": cfg.get("plan", ""), "opened_at": stamp(now()), "status": "open",
+        })
+        print(f"{aid}: opened {url}")
+
+
+def bot_items(repo, number, bots):
+    """Every review, inline comment and PR comment written by the provider's bot."""
+    items = []
+    for kind, path in (("review", f"repos/{repo}/pulls/{number}/reviews"),
+                       ("inline", f"repos/{repo}/pulls/{number}/comments"),
+                       ("comment", f"repos/{repo}/issues/{number}/comments")):
+        for page in gh_json("api", "--paginate", "--slurp", path) or []:
+            for item in page:
+                login = (item.get("user") or {}).get("login", "")
+                is_bot = (item.get("user") or {}).get("type") == "Bot"
+                if (login in bots) if bots else (is_bot and login not in IGNORED_BOTS):
+                    items.append({"kind": kind, **item})
+    created = lambda i: i.get("created_at") or i.get("submitted_at") or ""
+    return sorted(items, key=created)
+
+
+def cmd_collect(provider=None):
+    cfg = providers()
+    for a in all_attempts():
+        if a["status"] != "open" or (provider and a["provider"] != provider):
+            continue
+        items = bot_items(a["repo"], a["pr"], cfg[a["provider"]].get("bots", []))
+        t = now()
+        if items:
+            last = max(parse(i.get("updated_at") or i.get("submitted_at")) for i in items)
+            if t - last < SETTLE:
+                print(f"{a['id']}: bot still writing, check again later")
+                continue
+            EVIDENCE.mkdir(parents=True, exist_ok=True)
+            (EVIDENCE / f"{a['id']}.json").write_text(json.dumps(items, indent=2) + "\n")
+            first = items[0].get("created_at") or items[0].get("submitted_at")
+            a.update(status="reviewed", first_response_at=first, collected_at=stamp(t),
+                     evidence=f"results/evidence/{a['id']}.json")
+        elif t - parse(a["opened_at"]) > WINDOW:
+            a.update(status="no-response", collected_at=stamp(t))
+        else:
+            print(f"{a['id']}: waiting")
+            continue
+        save(a)
+        print(f"{a['id']}: {a['status']}")
+
+
+def cmd_mark(aid, status, note):
+    a = load(aid)
+    if not a:
+        sys.exit(f"no attempt {aid}")
+    a.update(status=status, note=note, marked_at=stamp(now()))
+    save(a)
+    print(f"{aid}: {status}")
+
+
+def cmd_status():
+    for a in all_attempts():
+        print(f"{a['status']:<14} {a['id']:<40} {a['url']}")
+
+
+def cmd_blind():
+    """Write each settled review under a random code, with provider names removed."""
+    key_path = GRADING / "blind-key.json"
+    key = json.loads(key_path.read_text()) if key_path.exists() else {}
+    names = [n for c in providers().values() for n in [*c.get("names", []), *c.get("bots", [])]]
+    hide = re.compile("|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)), re.I)
+    out = GRADING / "blind"
+    out.mkdir(parents=True, exist_ok=True)
+    for a in all_attempts():
+        if a["status"] != "reviewed":
+            continue
+        code = next((c for c, aid in key.items() if aid == a["id"]), None)
+        if not code:
+            code = secrets.token_hex(3)
+            key[code] = a["id"]
+        parts = [f"# Review {code}\n\nCase {a['case']}, condition `{a['condition']}`\n"]
+        for item in json.loads((ROOT / a["evidence"]).read_text()):
+            where = f" on `{item['path']}` line {item.get('line')}" if item.get("path") else ""
+            parts.append(f"\n## {item['kind']}{where}\n\n{hide.sub('REVIEWER', item.get('body') or '')}\n")
+        (out / f"{code}.md").write_text("".join(parts))
+    key_path.write_text(json.dumps(key, indent=2) + "\n")
+    print(f"{len(key)} reviews in grading/blind/. Grade them into grading/grades.jsonl before opening blind-key.json.")
+
+
+def grades():
+    path = GRADING / "grades.jsonl"
+    key_path = GRADING / "blind-key.json"
+    if not path.exists() or not key_path.exists():
+        return {}
+    key = json.loads(key_path.read_text())
+    lines = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
+    return {key[g["code"]]: g for g in lines if g["code"] in key}
+
+
+def cell(a, g):
+    if a["status"] != "reviewed":
+        return a["status"]
+    if not g:
+        return "ungraded"
+    text = {"caught": "caught", "missed": "missed", "context": "context", "n/a": "quiet ok"}[g["defect"]]
+    if g["defect"] == "n/a" and g.get("false_alarms"):
+        text = "noisy"
+    if g.get("false_alarms"):
+        text += f" +{g['false_alarms']}FA"
+    return text
+
+
+def table():
+    attempts = [a for a in all_attempts() if not a["repeat"]]
+    graded = grades()
+    lines = []
+    for condition in ("code", "snapshot"):
+        rows = [a for a in attempts if a["condition"] == condition]
+        if not rows:
+            continue
+        cases = sorted(HEADS) if condition == "code" else sorted(SNAPSHOT_CASES)
+        names = sorted({a["provider"] for a in rows})
+        lines += [f"\n### Condition: {condition}\n",
+                  "| Provider | " + " | ".join(cases) + " | Caught | False alarms |",
+                  "| --- |" + " --- |" * (len(cases) + 2)]
+        for p in names:
+            mine = {a["case"]: a for a in rows if a["provider"] == p}
+            g = [graded.get(mine[c]["id"]) for c in cases if c in mine]
+            g = [x for x in g if x]
+            defect_cases = [x for x in g if x["defect"] != "n/a"]
+            caught = sum(x["defect"] == "caught" for x in defect_cases)
+            fa = sum(x.get("false_alarms", 0) for x in g)
+            cells = [cell(mine[c], graded.get(mine[c]["id"])) if c in mine else "—" for c in cases]
+            lines.append(f"| {p} | " + " | ".join(cells) + f" | {caught}/{len(defect_cases)} | {fa} in {len(g)} |")
+    done = [a for a in attempts if a["status"] == "reviewed"]
+    repeats = [a for a in all_attempts() if a["repeat"]]
+    lines += ["",
+              f"Distinct providers: {len({a['provider'] for a in attempts})} · "
+              f"distinct cases: {len({a['case'] for a in attempts})} · "
+              f"attempts: {len(attempts)} · completed reviews: {len(done)} · repeats: {len(repeats)}",
+              "`—` = not attempted. Caught = key defect found / graded cases that have one."]
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("setup").add_argument("provider")
+    o = sub.add_parser("open")
+    o.add_argument("provider")
+    o.add_argument("--cases", nargs="+", default=sorted(HEADS), choices=sorted(HEADS))
+    o.add_argument("--condition", default="code", choices=["code", "snapshot"])
+    o.add_argument("--run", default="r1", help="r1 is the main batch; r2+ are repeats")
+    sub.add_parser("collect").add_argument("provider", nargs="?")
+    m = sub.add_parser("mark")
+    m.add_argument("attempt")
+    m.add_argument("status", choices=["quota", "error", "not-installed"])
+    m.add_argument("--note", required=True, help="what happened, with a link if there is one")
+    sub.add_parser("status")
+    sub.add_parser("blind")
+    sub.add_parser("table")
+    args = p.parse_args(argv)
+    if args.command == "setup":
+        cmd_setup(args.provider)
+    elif args.command == "open":
+        cmd_open(args.provider, args.cases, args.condition, args.run)
+    elif args.command == "collect":
+        cmd_collect(args.provider)
+    elif args.command == "mark":
+        cmd_mark(args.attempt, args.status, args.note)
+    elif args.command == "status":
+        cmd_status()
+    elif args.command == "blind":
+        cmd_blind()
+    elif args.command == "table":
+        print(table())
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,18 @@
+{
+  "proofline": {
+    "repo": "gurnoorpannu/arb-run-proofline",
+    "trigger": null,
+    "bots": [],
+    "names": ["Proofline"],
+    "plan": "hosted review credit",
+    "notes": "Bot login unknown until first review: empty bots list accepts any bot except GitHub Actions/Dependabot."
+  },
+  "coderabbit": {
+    "repo": "gurnoorpannu/arb-run-coderabbit",
+    "trigger": null,
+    "bots": ["coderabbitai[bot]"],
+    "names": ["CodeRabbit", "coderabbitai"],
+    "plan": "trial",
+    "notes": "Turn off Learnings and 'search other repositories' in the CodeRabbit org settings; record here."
+  }
+}
