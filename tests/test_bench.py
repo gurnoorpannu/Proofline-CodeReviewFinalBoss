@@ -20,7 +20,7 @@ class FakeGitHub:
     def __init__(self):
         self.prs, self.comments, self.calls = {}, {}, []
 
-    def run(self, *cmd, input=None):
+    def run(self, *cmd, input=None, env=None):
         self.calls.append(cmd)
         if cmd[:3] == ("gh", "pr", "create"):
             head = cmd[cmd.index("--head") + 1]

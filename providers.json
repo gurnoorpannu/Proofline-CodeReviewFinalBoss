@@ -3,16 +3,37 @@
     "repo": "gurnoorpannu/arb-run-proofline",
     "trigger": null,
     "bots": [],
-    "names": ["Proofline"],
+    "names": [
+      "Proofline"
+    ],
     "plan": "hosted review credit",
     "notes": "Bot login unknown until first review: empty bots list accepts any bot except GitHub Actions/Dependabot."
   },
   "coderabbit": {
     "repo": "gurnoorpannu/arb-run-coderabbit",
     "trigger": null,
-    "bots": ["coderabbitai[bot]"],
-    "names": ["CodeRabbit", "coderabbitai"],
+    "bots": [
+      "coderabbitai[bot]"
+    ],
+    "names": [
+      "CodeRabbit",
+      "coderabbitai"
+    ],
     "plan": "trial",
     "notes": "Turn off Learnings and 'search other repositories' in the CodeRabbit org settings; record here."
+  },
+  "baseline-gpt-4.1": {
+    "repo": "gurnoorpannu/arb-run-baseline-gpt41",
+    "trigger": null,
+    "bots": [
+      "github-actions[bot]"
+    ],
+    "names": [
+      "openai/gpt-4.1",
+      "gpt-4.1"
+    ],
+    "model": "openai/gpt-4.1",
+    "plan": "GitHub Models free tier, openai/gpt-4.1, temperature 0",
+    "notes": "Plain LLM baseline: baseline/review.py run by GitHub Actions. No tools, no search, no memory across PRs. Prompt frozen in baseline/review.py before any case ran."
   }
 }
