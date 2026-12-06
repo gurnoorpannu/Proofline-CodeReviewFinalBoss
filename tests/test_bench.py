@@ -116,8 +116,13 @@ class HarnessTest(unittest.TestCase):
         text = (bench.GRADING / "blind" / f"{code}.md").read_text()
         self.assertNotIn("BotCo", text)
         self.assertIn("REVIEWER found an off-by-one", text)
+        stub = json.loads((bench.GRADING / "grades.jsonl").read_text())
+        self.assertEqual((stub["code"], stub["case"], stub["defect"]), (code, "01", None))
+        self.assertIn("| bot | ungraded |", bench.table())
+        bench.cmd_blind()  # re-running keeps one line per review
+        self.assertEqual(len((bench.GRADING / "grades.jsonl").read_text().splitlines()), 1)
         (bench.GRADING / "grades.jsonl").write_text(json.dumps(
-            {"code": code, "defect": "caught", "false_alarms": 1}) + "\n")
+            {**stub, "defect": "caught", "false_alarms": 1}) + "\n")
         out = bench.table()
         self.assertIn("| bot | caught +1FA | open | quota | — | — | — | — | — | 1/1 | 1 in 1 |", out)
         self.assertIn("attempts: 3 · completed reviews: 1 · repeats: 1", out)

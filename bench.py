@@ -283,7 +283,18 @@ def cmd_blind():
             parts.append(f"\n## {item['kind']}{where}\n\n{hide.sub('REVIEWER', item.get('body') or '')}\n")
         (out / f"{code}.md").write_text("".join(parts))
     key_path.write_text(json.dumps(key, indent=2) + "\n")
-    print(f"{len(key)} reviews in grading/blind/. Grade them into grading/grades.jsonl before opening blind-key.json.")
+    # One blank line per new review in grades.jsonl: the grader fills in the nulls, nothing else.
+    path = GRADING / "grades.jsonl"
+    lines = path.read_text().splitlines() if path.exists() else []
+    have = {json.loads(l)["code"] for l in lines if l.strip()}
+    for code in sorted(set(key) - have):
+        aid = key[code].split("--")
+        lines.append(json.dumps({"code": code, "case": aid[1], "condition": aid[2],
+                                 "defect": None, "false_alarms": None, "claims": [], "reason": "",
+                                 "grader": "", "ambiguous": False}))
+    path.write_text("\n".join(lines) + "\n")
+    print(f"{len(key)} reviews in grading/blind/. Fill in the nulls in grading/grades.jsonl "
+          "(defect: caught | missed | context | n/a; see PROTOCOL.md) before opening blind-key.json.")
 
 
 def grades():
@@ -293,7 +304,7 @@ def grades():
         return {}
     key = json.loads(key_path.read_text())
     lines = [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
-    return {key[g["code"]]: g for g in lines if g["code"] in key}
+    return {key[g["code"]]: g for g in lines if g["code"] in key and g.get("defect") is not None}
 
 
 def cell(a, g):
