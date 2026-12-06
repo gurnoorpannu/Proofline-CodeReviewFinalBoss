@@ -23,3 +23,5 @@ jobs:
           python3 aws/deploy.py smoke --template "$RUNNER_TEMP/report-stack.json"
       - name: Test the benchmark harness
         run: python3 -m unittest discover tests
+      - name: Re-check the answer key against the pinned case commits
+        run: python3 grading/probes.py

@@ -118,7 +118,7 @@ def cmd_setup(provider):
         run("gh", "repo", "view", repo, "--json", "name")
     except subprocess.CalledProcessError:
         run("gh", "repo", "create", repo, "--private",
-            "--description", "AI review benchmark run repository (app only)")
+            "--description", "Report scheduling service")
     push(repo, BASE, "main")
     print(f"{repo}: main = pilot/base {BASE[:12]}")
     print(f"Next: install the {provider} reviewer on {repo} only, then: python3 bench.py open {provider}")
