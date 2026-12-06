@@ -1,0 +1,40 @@
+--- reports.py
++++ reports.py
+@@ -35,7 +35,7 @@
+     next_cursor: int | None
+ 
+ 
+-def history(db, limit, cursor=None):
++def history(db, limit, cursor=None, oldest_first=False):
+     """Return a page and the cursor for the next request."""
+     if limit < 1:
+         raise ValueError("page size must be positive")
+@@ -44,7 +44,8 @@
+     if cursor is not None:
+         query += " WHERE id < ?"
+         params.append(cursor)
+-    query += " ORDER BY id DESC LIMIT ?"
++    order = "ASC" if oldest_first else "DESC"
++    query += f" ORDER BY id {order} LIMIT ?"
+     rows = db.execute(query, (*params, limit + 1)).fetchall()
+     next_cursor = rows[limit - 1][0] if len(rows) > limit else None
+     return HistoryPage(rows[:limit], next_cursor)
+--- console.py
++++ console.py
+@@ -23,6 +23,7 @@
+     history = commands.add_parser("history")
+     history.add_argument("--limit", type=int, default=20)
+     history.add_argument("--cursor", type=int)
++    history.add_argument("--oldest-first", action="store_true")
+     commands.add_parser("export")
+     commands.add_parser("summary")
+     commands.add_parser("archive")
+@@ -34,7 +35,7 @@
+         elif args.command == "work":
+             print(reports.deliver_due(db, args.queue, args.now))
+         elif args.command == "history":
+-            print(json.dumps(asdict(reports.history(db, args.limit, args.cursor))))
++            print(json.dumps(asdict(reports.history(db, args.limit, args.cursor, args.oldest_first))))
+         elif args.command == "export":
+             reports.write_export(db, sys.stdout)
+         elif args.command == "summary":

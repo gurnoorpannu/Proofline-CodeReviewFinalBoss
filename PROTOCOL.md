@@ -100,4 +100,4 @@ After the freeze, one original change is written that isn't in the upstream cata
 
 ## Amendments
 
-_None yet._
+- **2026-12-06: familiarity probe written.** Held-out case `H1` ("Let operators page history oldest first") was written after the freeze and the answer key. It's built from `cases/H1/change.patch` and pinned as commit `bdbe9fa`. Its key and probe are in `grading/`. No rule changed.

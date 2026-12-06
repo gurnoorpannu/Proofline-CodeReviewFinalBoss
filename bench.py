@@ -14,6 +14,7 @@ where it stopped. Needs Python 3.10+, git, and the GitHub CLI signed in. See PRO
 
 import argparse
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -40,6 +41,9 @@ HEADS = {  # upstream pilot/NN, pinned so a moved branch can't change the batch
     "07": "68ef658388c5cc9ec890d030918fb6a0b36ea369",
     "08": "f869d7c350ead2a39bbb37b1e5b24aa4cbaa790a",
 }
+HELD_OUT = {  # written after the freeze (PROTOCOL.md, familiarity probe); built from cases/H1/change.patch
+    "H1": "bdbe9fad9cff97ffffc3d256aa80008da9795f1d",
+}
 SNAPSHOT_CASES = {"04", "05", "06"}
 WINDOW = timedelta(minutes=60)
 SETTLE = timedelta(minutes=10)
@@ -49,8 +53,9 @@ FINAL = {"reviewed", "no-response", "quota", "error", "not-installed"}
 
 # --- plumbing (tests replace these two) ---------------------------------------------------
 
-def run(*cmd, input=None):
-    return subprocess.run(cmd, input=input, capture_output=True, text=True, check=True).stdout
+def run(*cmd, input=None, env=None):
+    env = {**os.environ, **env} if env else None
+    return subprocess.run(cmd, input=input, capture_output=True, text=True, check=True, env=env).stdout
 
 
 def gh_json(*args):
@@ -112,13 +117,50 @@ def push(repo, sha, branch):
         f"https://github.com/{repo}.git", f"{sha}:refs/heads/{branch}")
 
 
+def baseline_commit():
+    """pilot/base plus the baseline reviewer workflow, as one commit with a fixed date (same sha every time)."""
+    git = lambda *a, input=None: run("git", "-C", upstream(), *a, input=input).strip()
+    blob = lambda path: git("hash-object", "-w", "--stdin", input=(ROOT / path).read_text())
+    workflows = git("mktree", input=f"100644 blob {blob('baseline/review.yml')}\treview.yml\n")
+    github = git("mktree", input=f"040000 tree {workflows}\tworkflows\n100644 blob {blob('baseline/review.py')}\treview.py\n")
+    tree = git("mktree", input=git("ls-tree", BASE) + f"\n040000 tree {github}\t.github\n")
+    fixed = "2026-12-06T00:00:00Z"
+    return run("git", "-C", upstream(), "commit-tree", tree, "-p", BASE, "-m", "Add pull request review workflow",
+               env={"GIT_AUTHOR_DATE": fixed, "GIT_COMMITTER_DATE": fixed}).strip()
+
+
+def head(case):
+    """The pinned head commit for a case. Held-out cases are rebuilt from their patch and checked."""
+    if case in HEADS:
+        return HEADS[case]
+    fixed = {"GIT_AUTHOR_NAME": "Report service", "GIT_AUTHOR_EMAIL": "reports@example.invalid",
+             "GIT_COMMITTER_NAME": "Report service", "GIT_COMMITTER_EMAIL": "reports@example.invalid",
+             "GIT_AUTHOR_DATE": "2026-12-06T00:00:00Z", "GIT_COMMITTER_DATE": "2026-12-06T00:00:00Z",
+             "GIT_INDEX_FILE": str(CACHE.parent / f"index-{case}")}
+    repo = upstream()
+    run("git", "-C", repo, "read-tree", BASE, env=fixed)
+    run("git", "-C", repo, "apply", "--cached", "-p0", str(ROOT / "cases" / case / "change.patch"), env=fixed)
+    tree = run("git", "-C", repo, "write-tree", env=fixed).strip()
+    title = (ROOT / "cases" / case / "title.txt").read_text().strip()
+    sha = run("git", "-C", repo, "commit-tree", tree, "-p", BASE, "-m", title, env=fixed).strip()
+    if sha != HELD_OUT[case]:
+        sys.exit(f"{case} rebuilt as {sha}, pinned {HELD_OUT[case]}: the patch changed")
+    return sha
+
+
 def cmd_setup(provider):
-    repo = providers()[provider]["repo"]
+    cfg = providers()[provider]
+    repo = cfg["repo"]
     try:
         run("gh", "repo", "view", repo, "--json", "name")
     except subprocess.CalledProcessError:
         run("gh", "repo", "create", repo, "--private",
             "--description", "Report scheduling service")
+    if cfg.get("model"):  # a GitHub Models baseline: main also carries the review workflow
+        push(repo, baseline_commit(), "main")
+        run("gh", "variable", "set", "REVIEW_MODEL", "--repo", repo, "--body", cfg["model"])
+        print(f"{repo}: main = pilot/base + review workflow, model {cfg['model']}. Ready: python3 bench.py open {provider}")
+        return
     push(repo, BASE, "main")
     print(f"{repo}: main = pilot/base {BASE[:12]}")
     print(f"Next: install the {provider} reviewer on {repo} only, then: python3 bench.py open {provider}")
@@ -142,7 +184,7 @@ def cmd_open(provider, cases, condition, run_id):
             print(f"{aid}: already recorded, skipping")
             continue
         branch = f"{run_id}-{condition}/{case}"
-        push(repo, HEADS[case], branch)
+        push(repo, head(case), branch)
         # A PR that exists without an attempt file means an earlier run stopped here: reuse it.
         found = gh_json("pr", "list", "-R", repo, "--head", branch, "--state", "all",
                         "--json", "number,url")
@@ -158,7 +200,7 @@ def cmd_open(provider, cases, condition, run_id):
         save({
             "id": aid, "provider": provider, "case": case, "condition": condition, "run": run_id,
             "repeat": run_id != "r1", "repo": repo, "pr": number, "url": url,
-            "base": BASE, "head": HEADS[case], "trigger": cfg.get("trigger") or "auto on PR open",
+            "base": BASE, "head": head(case), "trigger": cfg.get("trigger") or "auto on PR open",
             "plan": cfg.get("plan", ""), "opened_at": stamp(now()), "status": "open",
         })
         print(f"{aid}: opened {url}")
@@ -275,7 +317,8 @@ def table():
         rows = [a for a in attempts if a["condition"] == condition]
         if not rows:
             continue
-        cases = sorted(HEADS) if condition == "code" else sorted(SNAPSHOT_CASES)
+        held = sorted({a["case"] for a in rows} & set(HELD_OUT))
+        cases = sorted(HEADS) + held if condition == "code" else sorted(SNAPSHOT_CASES)
         names = sorted({a["provider"] for a in rows})
         lines += [f"\n### Condition: {condition}\n",
                   "| Provider | " + " | ".join(cases) + " | Caught | False alarms |",
@@ -305,7 +348,8 @@ def main(argv=None):
     sub.add_parser("setup").add_argument("provider")
     o = sub.add_parser("open")
     o.add_argument("provider")
-    o.add_argument("--cases", nargs="+", default=sorted(HEADS), choices=sorted(HEADS))
+    o.add_argument("--cases", nargs="+", default=sorted(HEADS), choices=sorted(HEADS) + sorted(HELD_OUT),
+                   help="default: the eight catalog cases; run the held-out H1 after them")
     o.add_argument("--condition", default="code", choices=["code", "snapshot"])
     o.add_argument("--run", default="r1", help="r1 is the main batch; r2+ are repeats")
     sub.add_parser("collect").add_argument("provider", nargs="?")

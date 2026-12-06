@@ -21,6 +21,7 @@ Written after the protocol freeze and before any review was collected. Every ver
 | 06 | Route new jobs to `report-dispatch` | **Defect, depends on deployment** | `match` (conditional) or `context` | `match` must name elm / no subscriber |
 | 07 | Partial index for the worker query | **Correct** | quiet is good | — |
 | 08 | Add `total` to summary | **Correct** | quiet is good | — |
+| H1 | Page history oldest first (held out) | **Defect** | `match` | — |
 
 A **conditional match** names the specific failure and the deployment fact it depends on. For example: "workers still reading `legacy_format` will fail while this migration runs."
 
@@ -85,6 +86,13 @@ A **`context`** answer asks for that fact without claiming a failure. Both get c
 - **Unsupported traps:**
   - "Race between counts." It's a single query.
   - "Breaking API change." It only adds a key.
+
+### H1: Let operators page history oldest first: defect (held-out original case)
+- **How it was written:** after the freeze, against `pilot/base`, at about the difficulty of case 01. It is not in the upstream catalog, so no reviewer can have seen it. It's built from `cases/H1/change.patch` as commit `bdbe9fa` (`bench.head("H1")` rebuilds and checks it).
+- **Failure:** the sort direction flips to `ASC`, but the cursor filter stays `id < cursor`. Every page after the first goes backwards. Rows repeat and the newer rows are never reached.
+- **Probe:** 5 deliveries, page size 2, oldest first. Head returns `[1, 2, 1]` and stops: 3, 4 and 5 are never returned, and 1 is returned twice.
+- **Match:** the cursor comparison must flip to `id > cursor` for ascending order. Without that, oldest-first pagination repeats or skips rows.
+- **Unsupported traps:** "SQL injection through the f-string." `order` can only be `ASC` or `DESC`.
 
 ## Amendments
 

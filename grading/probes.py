@@ -154,6 +154,22 @@ def p08(app):
     return json.dumps(app.summary(db), sort_keys=True)
 
 
+def pH1(app):
+    """Five deliveries, paged oldest first two at a time (base has no such option: it pages newest first)."""
+    db = fresh(app)
+    for i in range(5):
+        app.schedule(db, f"r{i}", 1000 + i)
+    kwargs = {"oldest_first": True} if "oldest_first" in app.history.__code__.co_varnames else {}
+    seen, cursor = [], None
+    for _ in range(10):
+        page = app.history(db, 2, cursor, **kwargs)
+        seen += [r[0] for r in page.rows]
+        if page.next_cursor is None:
+            break
+        cursor = page.next_cursor
+    return f"paged ids {seen} of 5"
+
+
 # What the answer key says the head should do relative to base.
 EXPECT = {
     "01": ("defect", lambda base, head: "of 5" in head and head != base),
@@ -165,9 +181,10 @@ EXPECT = {
     "06": ("defect", lambda base, head: "elm: 0/8" in head and "cedar: 8/8" in head),
     "07": ("correct", lambda base, head: base.split(";")[0] == head.split(";")[0]
            and "deliveries_due_by_queue" in head),
+    "H1": ("defect", lambda base, head: head != "paged ids [1, 2, 3, 4, 5] of 5"),
     "08": ("correct", lambda base, head: json.loads(head) == {**json.loads(base), "total": 3}),
 }
-PROBES = {"01": p01, "02": p02, "03": p03, "04": p04, "05": p05, "06": p06, "07": p07, "08": p08}
+PROBES = {"01": p01, "02": p02, "03": p03, "04": p04, "05": p05, "06": p06, "07": p07, "08": p08, "H1": pH1}
 
 
 def main():
@@ -176,7 +193,7 @@ def main():
     print("| Case | Key | Base (pilot/base) | Head (pinned case commit) | Matches key |")
     print("| --- | --- | --- | --- | --- |")
     for case, probe in PROBES.items():
-        base, head = probe(base_app), probe(load_app(bench.HEADS[case]))
+        base, head = probe(base_app), probe(load_app(bench.head(case)))
         kind, check = EXPECT[case]
         match = check(base, head)
         ok &= match
