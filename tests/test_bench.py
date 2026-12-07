@@ -18,7 +18,7 @@ class FakeGitHub:
     """Stands in for git and gh: PRs it creates, bot comments a test adds."""
 
     def __init__(self):
-        self.prs, self.comments, self.calls = {}, {}, []
+        self.prs, self.comments, self.calls, self.checks = {}, {}, [], []
 
     def run(self, *cmd, input=None, env=None):
         self.calls.append(cmd)
@@ -34,6 +34,8 @@ class FakeGitHub:
             head = args[args.index("--head") + 1]
             n = self.prs.get(head)
             return [{"number": n, "url": f"https://github.com/me/run/pull/{n}"}] if n else []
+        if args[0] == "api" and args[-1].endswith("/check-runs"):
+            return [{"check_runs": self.checks}]
         if args[0] == "api":
             path = args[-1]
             number = int(path.split("/")[-2])
@@ -46,7 +48,8 @@ class HarnessTest(unittest.TestCase):
     def setUp(self):
         tmp = Path(tempfile.mkdtemp())
         (tmp / "providers.json").write_text(json.dumps({
-            "bot": {"repo": "me/run", "bots": ["bot[bot]"], "names": ["BotCo"], "trigger": None}}))
+            "bot": {"repo": "me/run", "bots": ["bot[bot]"], "names": ["BotCo"], "trigger": None},
+            "quiet": {"repo": "me/q", "bots": ["quiet[bot]"], "apps": ["quietapp"], "trigger": None}}))
         for case in bench.HEADS:
             d = tmp / "cases" / case
             d.mkdir(parents=True)
@@ -102,6 +105,23 @@ class HarnessTest(unittest.TestCase):
         self.clock = T0 + timedelta(minutes=61)
         bench.cmd_collect()
         self.assertEqual(bench.load("bot--02--code--r1")["status"], "no-response")
+
+    def test_a_quiet_review_reported_only_as_a_check_run_counts_as_reviewed(self):
+        bench.cmd_open("quiet", ["07"], "code", "r1")
+        check = {"app": {"slug": "quietapp"}, "name": "Q", "status": "in_progress", "conclusion": None,
+                 "started_at": bench.stamp(T0), "completed_at": None, "output": {"title": "running"}}
+        self.fake.checks.append(check)
+        self.clock = T0 + timedelta(minutes=30)
+        bench.cmd_collect()
+        self.assertEqual(bench.load("quiet--07--code--r1")["status"], "open")  # still running
+        check.update(status="completed", conclusion="success", completed_at=bench.stamp(T0 + timedelta(minutes=3)),
+                     output={"title": "No new findings"})
+        self.fake.checks.append({**check, "app": {"slug": "someone-else"}})
+        bench.cmd_collect()
+        a = bench.load("quiet--07--code--r1")
+        self.assertEqual(a["status"], "reviewed")
+        saved = json.loads((self.tmp / a["evidence"]).read_text())
+        self.assertEqual([(i["kind"], i["user"]["login"]) for i in saved], [("check", "quietapp")])
 
     def test_blind_hides_the_provider_and_the_table_counts_honestly(self):
         bench.cmd_open("bot", ["01", "02", "03"], "code", "r1")

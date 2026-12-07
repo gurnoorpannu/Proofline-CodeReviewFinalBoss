@@ -7,7 +7,10 @@
       "Proofline"
     ],
     "plan": "hosted review credit",
-    "notes": "Installed via proofline.sh GitHub app on this repo. Bot login recorded after first review."
+    "notes": "Installed via proofline.sh GitHub app on this repo. Bot login recorded after first review. A review with no findings posts no comment, only a 'Proofline' check run (app slug prooflinedev); the harness collects check runs for providers with 'apps'. Environment not linked: every provider gets the same snapshot text in the PR body instead.",
+    "apps": [
+      "prooflinedev"
+    ]
   },
   "coderabbit": {
     "repo": "gurnoorpannu/arb-iso-coderabbit",

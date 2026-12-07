@@ -175,7 +175,7 @@ def cmd_isolation(names):
     """
     cfg = providers()
     names = names or [n for n, c in cfg.items() if not c.get("model")]
-    known = {login: n for n, c in cfg.items() for login in c.get("bots", [])}
+    known = {login: n for n, c in cfg.items() for login in [*c.get("bots", []), *c.get("apps", [])]}
     fixed = {"GIT_AUTHOR_DATE": "2026-12-06T00:00:00Z", "GIT_COMMITTER_DATE": "2026-12-06T00:00:00Z"}
     git = lambda *a, input=None: run("git", "-C", upstream(), *a, input=input, env=fixed).strip()
     # A one-word code change: some reviewers skip documentation-only PRs, which would look like a missing install.
@@ -188,16 +188,18 @@ def cmd_isolation(names):
     sha = git("commit-tree", tree, "-p", BASE, "-m", "Reword the console description")
     for name in names:
         repo = cfg[name]["repo"]
-        found = gh_json("pr", "list", "-R", repo, "--head", "wording-check", "--state", "all", "--json", "number")
+        found = gh_json("pr", "list", "-R", repo, "--head", "wording-check", "--state", "open", "--json", "number")
         if not found:
             push(repo, sha, "wording-check")
             run("gh", "pr", "create", "-R", repo, "--base", "main", "--head", "wording-check",
                 "--title", "Reword the console description", "--body", "Wording only.")
             print(f"{name}: check PR opened on {repo}; run this again in a few minutes")
             continue
-        logins = {i["user"]["login"] for i in bot_items(repo, found[0]["number"], [])}
+        apps = [a for c in cfg.values() for a in c.get("apps", [])]
+        logins = {i["user"]["login"] for i in bot_items(repo, found[0]["number"], [], apps, sha)}
         foreign = sorted(l for l in logins if known.get(l, name) != name)
-        own = set(cfg[name].get("bots", [])) & logins if cfg[name].get("bots") else logins - set(known)
+        mine = {*cfg[name].get("bots", []), *cfg[name].get("apps", [])}
+        own = mine & logins if mine else logins - set(known)
         verdict = "FOREIGN BOTS: " + ", ".join(foreign) if foreign else ("ok" if own else "own bot not seen yet")
         print(f"{name:<12} {repo:<40} bots seen: {sorted(logins) or '-'}  -> {verdict}")
 
@@ -242,9 +244,26 @@ def cmd_open(provider, cases, condition, run_id):
         print(f"{aid}: opened {url}")
 
 
-def bot_items(repo, number, bots):
-    """Every review, inline comment and PR comment written by the provider's bot."""
+def bot_items(repo, number, bots, apps=(), head_sha=None):
+    """Every review, inline comment and PR comment by the provider's bot, plus its check runs.
+
+    Some reviewers (Proofline) report a review with no findings only as a check run, so a quiet
+    review must not be mistaken for no response. A check run still in progress counts as the
+    bot still writing.
+    """
     items = []
+    if apps and head_sha:
+        for page in gh_json("api", "--paginate", "--slurp", f"repos/{repo}/commits/{head_sha}/check-runs") or []:
+            for run_ in page.get("check_runs", []):
+                if run_["app"]["slug"] in apps:
+                    out = run_.get("output") or {}
+                    done = run_["status"] == "completed"
+                    items.append({"kind": "check", "user": {"login": run_["app"]["slug"], "type": "Bot"},
+                                  "body": f"**{out.get('title') or run_['name']}** ({run_.get('conclusion')})\n\n"
+                                          f"{out.get('summary') or ''}\n\n{out.get('text') or ''}".strip(),
+                                  "created_at": run_["started_at"],
+                                  "updated_at": run_["completed_at"] if done else stamp(now()),
+                                  "html_url": run_.get("html_url"), "raw": run_})
     for kind, path in (("review", f"repos/{repo}/pulls/{number}/reviews"),
                        ("inline", f"repos/{repo}/pulls/{number}/comments"),
                        ("comment", f"repos/{repo}/issues/{number}/comments")):
@@ -263,7 +282,8 @@ def cmd_collect(provider=None):
     for a in all_attempts():
         if a["status"] != "open" or (provider and a["provider"] != provider):
             continue
-        items = bot_items(a["repo"], a["pr"], cfg[a["provider"]].get("bots", []))
+        c = cfg[a["provider"]]
+        items = bot_items(a["repo"], a["pr"], c.get("bots", []), c.get("apps", []), a["head"])
         t = now()
         if items:
             last = max(parse(i.get("updated_at") or i.get("submitted_at")) for i in items)
