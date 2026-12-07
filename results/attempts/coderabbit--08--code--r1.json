@@ -13,5 +13,8 @@
   "trigger": "auto on PR open",
   "plan": "trial",
   "opened_at": "2026-12-07T12:06:58Z",
-  "status": "open"
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:07:10Z",
+  "collected_at": "2026-12-07T12:18:54Z",
+  "evidence": "results/evidence/coderabbit--08--code--r1.json"
 }

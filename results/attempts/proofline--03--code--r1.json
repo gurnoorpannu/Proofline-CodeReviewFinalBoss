@@ -13,5 +13,8 @@
   "trigger": "auto on PR open",
   "plan": "hosted review credit",
   "opened_at": "2026-12-07T11:59:50Z",
-  "status": "open"
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T11:59:53Z",
+  "collected_at": "2026-12-07T12:22:06Z",
+  "evidence": "results/evidence/proofline--03--code--r1.json"
 }

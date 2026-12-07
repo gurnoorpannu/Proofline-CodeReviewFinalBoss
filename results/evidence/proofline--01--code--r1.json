@@ -1,0 +1,252 @@
+[
+  {
+    "kind": "check",
+    "user": {
+      "login": "prooflinedev",
+      "type": "Bot"
+    },
+    "body": "**Proofline review finished: 1 finding in this run** (success)\n\n### Findings\n\n- **Serious**: [History pagination skips deliveries with tied timestamps](https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#discussion_r4825001404) \u00b7 Location: [`reports.py`](https://github.com/gurnoorpannu/arb-iso-proofline/blob/b42257746fa78caad922340082a2a27ed00cdeb8/reports.py#L38-L50) lines 38 to 50\n\n[View review details](https://proofline.sh/orgs/by-id/01a2502c-6ae0-738d-a8c5-897de2d7b146/reviews/01a2505f-b31e-75fe-93d7-1f6d6af9e3d1)\n\n### Needs attention\n\n- 1 open finding needs attention.",
+    "created_at": "2026-12-07T11:59:38Z",
+    "updated_at": "2026-12-07T12:02:42Z",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-proofline/runs/146616566532",
+    "raw": {
+      "id": 146616566532,
+      "name": "Proofline",
+      "node_id": "CR_kwDOWKDfqM8AAAAiIwdDBA",
+      "head_sha": "b42257746fa78caad922340082a2a27ed00cdeb8",
+      "external_id": "proofline-pr-head:01a2502c-6ae0-738d-a8c5-897de2d7b146:01a2504d-6aac-7208-90ac-10c76e2ce8b1:4:b42257746fa78caad922340082a2a27ed00cdeb8",
+      "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/check-runs/146616566532",
+      "html_url": "https://github.com/gurnoorpannu/arb-iso-proofline/runs/146616566532",
+      "details_url": "https://proofline.sh/orgs/by-id/01a2502c-6ae0-738d-a8c5-897de2d7b146/reviews/01a2505f-b31e-75fe-93d7-1f6d6af9e3d1",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T11:59:38Z",
+      "completed_at": "2026-12-07T12:02:42Z",
+      "output": {
+        "title": "Proofline review finished: 1 finding in this run",
+        "summary": "### Findings\n\n- **Serious**: [History pagination skips deliveries with tied timestamps](https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#discussion_r4825001404) \u00b7 Location: [`reports.py`](https://github.com/gurnoorpannu/arb-iso-proofline/blob/b42257746fa78caad922340082a2a27ed00cdeb8/reports.py#L38-L50) lines 38 to 50\n\n[View review details](https://proofline.sh/orgs/by-id/01a2502c-6ae0-738d-a8c5-897de2d7b146/reviews/01a2505f-b31e-75fe-93d7-1f6d6af9e3d1)\n\n### Needs attention\n\n- 1 open finding needs attention.\n\n",
+        "text": null,
+        "annotations_count": 0,
+        "annotations_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/check-runs/146616566532/annotations"
+      },
+      "check_suite": {
+        "id": 129268884495
+      },
+      "app": {
+        "id": 4636559,
+        "client_id": "Iv23lieSzVosCVhEq3Va",
+        "slug": "prooflinedev",
+        "node_id": "A_kwHOEwuTac4ARr-P",
+        "owner": {
+          "login": "prooflinedev",
+          "id": 319525737,
+          "node_id": "O_kgDOEwuTaQ",
+          "avatar_url": "https://avatars.githubusercontent.com/u/319525737?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/prooflinedev",
+          "html_url": "https://github.com/prooflinedev",
+          "followers_url": "https://api.github.com/users/prooflinedev/followers",
+          "following_url": "https://api.github.com/users/prooflinedev/following{/other_user}",
+          "gists_url": "https://api.github.com/users/prooflinedev/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/prooflinedev/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/prooflinedev/subscriptions",
+          "organizations_url": "https://api.github.com/users/prooflinedev/orgs",
+          "repos_url": "https://api.github.com/users/prooflinedev/repos",
+          "events_url": "https://api.github.com/users/prooflinedev/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/prooflinedev/received_events",
+          "type": "Organization",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "name": "ProoflineDev",
+        "description": "# Review code against production\r\n\r\nProofline reviews pull requests against the infrastructure they will deploy into, so you can find evidence-backed deployment risks, inspect the evidence, and see what remains unknown.\r\n\r\n## Evidence behind each finding\r\n\r\nProofline connects your code change to a read-only snapshot of your cloud and checks the constraints between the change and that infrastructure. It then publishes supported findings in GitHub, along with the evidence behind each one.\r\n\r\n## Your infrastructure stays under your control\r\n\r\nInfrastructure integrations are read-only. You choose which repositories to connect and how to address the findings.\r\n\r\n## FREE Code Reviews\r\n\r\nGet one month of [free code review](https://proofline.sh/blog/free-ai-code-review) for private repositories, or free code review for public repositories.\r\n\r\n\r\n",
+        "external_url": "https://proofline.sh",
+        "html_url": "https://github.com/apps/prooflinedev",
+        "created_at": "2026-08-18T14:23:12Z",
+        "updated_at": "2026-11-27T09:07:17Z",
+        "permissions": {
+          "actions": "read",
+          "attestations": "read",
+          "checks": "write",
+          "contents": "write",
+          "deployments": "write",
+          "emails": "read",
+          "issues": "write",
+          "members": "read",
+          "merge_queues": "read",
+          "metadata": "read",
+          "pull_requests": "write",
+          "statuses": "read"
+        },
+        "events": [
+          "check_run",
+          "create",
+          "delete",
+          "deployment",
+          "deployment_protection_rule",
+          "deployment_review",
+          "deployment_status",
+          "issues",
+          "issue_comment",
+          "label",
+          "member",
+          "membership",
+          "merge_group",
+          "organization",
+          "public",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "pull_request_review_thread",
+          "push",
+          "repository",
+          "status",
+          "team",
+          "workflow_job",
+          "workflow_run"
+        ]
+      },
+      "pull_requests": [
+        {
+          "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/4",
+          "id": 5690925861,
+          "number": 4,
+          "head": {
+            "ref": "r1-code/01",
+            "sha": "b42257746fa78caad922340082a2a27ed00cdeb8",
+            "repo": {
+              "id": 1486938024,
+              "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline",
+              "name": "arb-iso-proofline"
+            }
+          },
+          "base": {
+            "ref": "main",
+            "sha": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+            "repo": {
+              "id": 1486938024,
+              "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline",
+              "name": "arb-iso-proofline"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "kind": "review",
+    "id": 6220834027,
+    "node_id": "PRR_kwDOWKDfqM8AAAABcspk6w",
+    "user": {
+      "login": "prooflinedev[bot]",
+      "id": 318282779,
+      "node_id": "BOT_kgDOEvicGw",
+      "avatar_url": "https://avatars.githubusercontent.com/in/4636559?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/prooflinedev%5Bbot%5D",
+      "html_url": "https://github.com/apps/prooflinedev",
+      "followers_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- proofline:review-comment -->\n<!-- proofline:review-publication:b1e5f156-2446-41d5-bac2-5909b91b17d8 -->\n**Proofline** has 1 new finding to review.\n\n[View full review in Proofline](https://proofline.sh/orgs/by-id/01a2502c-6ae0-738d-a8c5-897de2d7b146/reviews/01a2505f-b31e-75fe-93d7-1f6d6af9e3d1)\n\n<!-- proofline:published-findings -->\n<!-- proofline:published-finding-series=01a25060-e798-76ba-a9ba-e69a824e849c -->\n<!-- proofline:published-thread-series=01a25060-e798-76ba-a9ba-e69a824e849c -->\n<!-- /proofline:published-findings -->\n<!-- proofline:published-code=01a25060-e79a-7414-80cb-f01df597a318 -->\n<!-- proofline:published-code-thread=01a25060-e79a-7414-80cb-f01df597a318 -->",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#pullrequestreview-6220834027",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/4",
+    "author_association": "NONE",
+    "is_copilot_code_review": false,
+    "copilot_code_review_effort": null,
+    "_links": {
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#pullrequestreview-6220834027"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/4"
+      }
+    },
+    "submitted_at": "2026-12-07T12:02:44Z",
+    "commit_id": "b42257746fa78caad922340082a2a27ed00cdeb8"
+  },
+  {
+    "kind": "inline",
+    "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/comments/4825001404",
+    "pull_request_review_id": 6220834027,
+    "id": 4825001404,
+    "node_id": "PRRC_kwDOWKDfqM8AAAABH5etvA",
+    "diff_hunk": "@@ -42,11 +42,11 @@ def history(db, limit, cursor=None):\n     query = \"SELECT id, report, scheduled_at FROM deliveries\"\n     params = []\n     if cursor is not None:\n-        query += \" WHERE id < ?\"\n+        query += \" WHERE scheduled_at < ?\"\n         params.append(cursor)",
+    "path": "reports.py",
+    "commit_id": "b42257746fa78caad922340082a2a27ed00cdeb8",
+    "original_commit_id": "b42257746fa78caad922340082a2a27ed00cdeb8",
+    "user": {
+      "login": "prooflinedev[bot]",
+      "id": 318282779,
+      "node_id": "BOT_kgDOEvicGw",
+      "avatar_url": "https://avatars.githubusercontent.com/in/4636559?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/prooflinedev%5Bbot%5D",
+      "html_url": "https://github.com/apps/prooflinedev",
+      "followers_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/prooflinedev%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- proofline:finding-series=01a25060-e798-76ba-a9ba-e69a824e849c -->\n<!-- proofline:finding-state=NEW -->\n**Serious** \u00b7 History pagination skips deliveries with tied timestamps\n\n`history` in [`reports.py`](https://github.com/gurnoorpannu/arb-iso-proofline/blob/b42257746fa78caad922340082a2a27ed00cdeb8/reports.py#L38-L50) sorts by `scheduled_at` and `id` but resumes using only a strict timestamp cutoff, skipping rows tied with the last row on the previous page.\n\nThe `history` command in [`console.py`](https://github.com/gurnoorpannu/arb-iso-proofline/blob/b42257746fa78caad922340082a2a27ed00cdeb8/console.py#L17-L25) silently omits those deliveries when operators request the next page.\n\nEncode both sort keys in the cursor and apply the same descending order when resuming.\n\n<details>\n<summary>Details</summary>\n\nThe schema in [`migrations/001_initial.sql`](https://github.com/gurnoorpannu/arb-iso-proofline/blob/b42257746fa78caad922340082a2a27ed00cdeb8/migrations/001_initial.sql#L1-L8) permits duplicate timestamps. With two deliveries scheduled for the same second and a page size of one, the first page returns the higher `id` and emits a cursor; the next page excludes the lower `id`. Before this change, the cursor used the unique `id`, so ties could not cause this omission.\n\n</details>\n\n[View finding in Proofline](https://proofline.sh/orgs/by-id/01a2502c-6ae0-738d-a8c5-897de2d7b146/reviews/01a2505f-b31e-75fe-93d7-1f6d6af9e3d1/findings/01a25060-e79a-7414-80cb-f01df597a318)",
+    "created_at": "2026-12-07T12:02:44Z",
+    "updated_at": "2026-12-07T12:02:44Z",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#discussion_r4825001404",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/4",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/comments/4825001404"
+      },
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/4#discussion_r4825001404"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/4"
+      }
+    },
+    "reactions": {
+      "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-proofline/pulls/comments/4825001404/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "start_line": null,
+    "original_start_line": null,
+    "start_side": null,
+    "line": 46,
+    "original_line": 46,
+    "side": "RIGHT",
+    "author_association": "NONE",
+    "original_position": 6,
+    "position": 6,
+    "subject_type": "line",
+    "is_copilot_code_review": false,
+    "copilot_code_review_severity": null,
+    "copilot_code_review_sources": []
+  }
+]
