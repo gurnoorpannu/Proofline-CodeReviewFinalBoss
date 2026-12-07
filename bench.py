@@ -178,16 +178,21 @@ def cmd_isolation(names):
     known = {login: n for n, c in cfg.items() for login in c.get("bots", [])}
     fixed = {"GIT_AUTHOR_DATE": "2026-12-06T00:00:00Z", "GIT_COMMITTER_DATE": "2026-12-06T00:00:00Z"}
     git = lambda *a, input=None: run("git", "-C", upstream(), *a, input=input, env=fixed).strip()
-    blob = git("hash-object", "-w", "--stdin", input="Open a pull request against main for every change.\n")
-    tree = git("mktree", input=git("ls-tree", BASE) + f"\n100644 blob {blob}\tCONTRIBUTING.md\n")
-    sha = git("commit-tree", tree, "-p", BASE, "-m", "Add a contributing note")
+    # A one-word code change: some reviewers skip documentation-only PRs, which would look like a missing install.
+    console = git("show", f"{BASE}:console.py").replace(
+        'description="Schedule reports and inspect deliveries."', 'description="Schedule reports and inspect their deliveries."')
+    blob = git("hash-object", "-w", "--stdin", input=console + "\n")
+    listing = git("ls-tree", BASE).splitlines()
+    tree = git("mktree", input="\n".join(
+        f"100644 blob {blob}\tconsole.py" if l.endswith("\tconsole.py") else l for l in listing) + "\n")
+    sha = git("commit-tree", tree, "-p", BASE, "-m", "Reword the console description")
     for name in names:
         repo = cfg[name]["repo"]
-        found = gh_json("pr", "list", "-R", repo, "--head", "isolation-check", "--state", "all", "--json", "number")
+        found = gh_json("pr", "list", "-R", repo, "--head", "wording-check", "--state", "all", "--json", "number")
         if not found:
-            push(repo, sha, "isolation-check")
-            run("gh", "pr", "create", "-R", repo, "--base", "main", "--head", "isolation-check",
-                "--title", "Add a contributing note", "--body", "Documentation only.")
+            push(repo, sha, "wording-check")
+            run("gh", "pr", "create", "-R", repo, "--base", "main", "--head", "wording-check",
+                "--title", "Reword the console description", "--body", "Wording only.")
             print(f"{name}: check PR opened on {repo}; run this again in a few minutes")
             continue
         logins = {i["user"]["login"] for i in bot_items(repo, found[0]["number"], [])}
