@@ -1,0 +1,118 @@
+[
+  {
+    "kind": "review",
+    "id": 6220953626,
+    "node_id": "PRR_kwDOWKDhlM8AAAABcsw4Gg",
+    "user": {
+      "login": "cubic-dev-ai[bot]",
+      "id": 191113872,
+      "node_id": "BOT_kgDOC2QqkA",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1082092?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D",
+      "html_url": "https://github.com/apps/cubic-dev-ai",
+      "followers_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- cubic:review-summary:start -->\n**1 issue found** across 1 file\n<!-- cubic:review-summary:end -->\n\n<details>\n<summary>Prompt for AI agents (unresolved issues)</summary>\n\n```text\n\nCheck if these issues are valid \u2014 if so, understand the root cause of each and fix them. When an issue isn't valid or won't be fixed in this PR, reply in its thread with the reason and then resolve the thread. If appropriate, use sub-agents to investigate and fix each issue separately.\n\n\n<file name=\"migrations/002_retire_format.sql\">\n\n<violation number=\"1\" location=\"migrations/002_retire_format.sql:1\">\nP1: This drops a column that two active `workers-17` replicas still select, so their next Elm poll fails with `no such column: legacy_format`. Keep the column until those replicas are retired, or use a compatibility rollout before dropping it.</violation>\n</file>\n```\n\n</details>\n\n<sub>This PR changes a database schema or migrates data. [Ultrareviews](https://docs.cubic.dev/ai-review/ultrareview?utm_source=github) find 2.4x more serious bugs than standard reviews. Comment `@cubic-dev-ai ultrareview` to run one.<br /><br />[View guided diff](https://www.cubic.dev/pr/gurnoorpannu/arb-iso-cubic/pull/12?utm_source=github&utm_medium=review_footer) | [Turn on auto-fix](https://www.cubic.dev/action/auto-fix/pr/gurnoorpannu/arb-iso-cubic/12?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F12) | [Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/gurnoorpannu/arb-iso-cubic/12/ai_pr_review_github_delivery_118394be9d65b9ad29304e2e934a03b17d9ab16e647ce98ad59e6f9c2005b623?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F12)</sub>\n\n<!-- cubic:review-post:ai_pr_review_github_delivery_118394be9d65b9ad29304e2e934a03b17d9ab16e647ce98ad59e6f9c2005b623:420baea889887b127f1c87d99f728e40f7664996:8b015e9e-9dd4-5704-b509-9135ab21705e -->",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/12#pullrequestreview-6220953626",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/12",
+    "author_association": "NONE",
+    "is_copilot_code_review": false,
+    "copilot_code_review_effort": null,
+    "_links": {
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/12#pullrequestreview-6220953626"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/12"
+      }
+    },
+    "submitted_at": "2026-12-07T12:10:43Z",
+    "commit_id": "420baea889887b127f1c87d99f728e40f7664996"
+  },
+  {
+    "kind": "inline",
+    "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825090242",
+    "pull_request_review_id": 6220953626,
+    "id": 4825090242,
+    "node_id": "PRRC_kwDOWKDhlM8AAAABH5kIwg",
+    "diff_hunk": "@@ -0,0 +1 @@\n+ALTER TABLE deliveries DROP COLUMN legacy_format;",
+    "path": "migrations/002_retire_format.sql",
+    "commit_id": "420baea889887b127f1c87d99f728e40f7664996",
+    "original_commit_id": "420baea889887b127f1c87d99f728e40f7664996",
+    "user": {
+      "login": "cubic-dev-ai[bot]",
+      "id": 191113872,
+      "node_id": "BOT_kgDOC2QqkA",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1082092?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D",
+      "html_url": "https://github.com/apps/cubic-dev-ai",
+      "followers_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- cubic:v=d5758429-3f1c-47d7-b3a7-3cdffbad4a18 -->\n<!-- cubic:review-run=8b015e9e-9dd4-5704-b509-9135ab21705e -->\n<!-- metadata:{\"confidence\":10} -->\nP1: This drops a column that two active `workers-17` replicas still select, so their next Elm poll fails with `no such column: legacy_format`. Keep the column until those replicas are retired, or use a compatibility rollout before dropping it.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n```text\nCheck if this issue is valid \u2014 if so, understand the root cause and fix it. When an issue isn't valid or won't be fixed in this PR, reply in its thread with the reason and then resolve the thread. At migrations/002_retire_format.sql, line 1:\n\n<comment>This drops a column that two active `workers-17` replicas still select, so their next Elm poll fails with `no such column: legacy_format`. Keep the column until those replicas are retired, or use a compatibility rollout before dropping it.</comment>\n\n<file context>\n@@ -0,0 +1 @@\n+ALTER TABLE deliveries DROP COLUMN legacy_format;\n</file context>\n```\n\n</details>\n\n<a href=\"https://www.cubic.dev/action/fix/violation/d5758429-3f1c-47d7-b3a7-3cdffbad4a18\" target=\"_blank\" rel=\"noopener noreferrer\" data-no-image-dialog=\"true\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cubic.dev/buttons/fix-with-cubic-dark.svg\">\n    <source media=\"(prefers-color-scheme: light)\" srcset=\"https://cubic.dev/buttons/fix-with-cubic-light.svg\">\n    <img alt=\"Fix with cubic\" src=\"https://cubic.dev/buttons/fix-with-cubic-dark.svg\">\n  </picture>\n</a>",
+    "created_at": "2026-12-07T12:10:43Z",
+    "updated_at": "2026-12-07T12:10:54Z",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/12#discussion_r4825090242",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/12",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825090242"
+      },
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/12#discussion_r4825090242"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/12"
+      }
+    },
+    "reactions": {
+      "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825090242/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "start_line": null,
+    "original_start_line": null,
+    "start_side": null,
+    "line": 1,
+    "original_line": 1,
+    "side": "RIGHT",
+    "author_association": "NONE",
+    "original_position": 1,
+    "position": 1,
+    "subject_type": "line",
+    "is_copilot_code_review": false,
+    "copilot_code_review_severity": null,
+    "copilot_code_review_sources": []
+  }
+]

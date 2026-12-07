@@ -13,5 +13,8 @@
   "trigger": "auto on PR open",
   "plan": "Starter free credits",
   "opened_at": "2026-12-07T12:07:27Z",
-  "status": "open"
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:08:59Z",
+  "collected_at": "2026-12-07T12:24:38Z",
+  "evidence": "results/evidence/greptile--03--code--r1.json"
 }
