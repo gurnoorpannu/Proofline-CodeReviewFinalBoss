@@ -13,5 +13,8 @@
   "trigger": "auto on PR open",
   "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
   "opened_at": "2026-12-07T11:47:11Z",
-  "status": "open"
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T11:48:50Z",
+  "collected_at": "2026-12-07T12:03:50Z",
+  "evidence": "results/evidence/cubic--02--code--r1.json"
 }

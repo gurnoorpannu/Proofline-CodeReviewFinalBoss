@@ -22,7 +22,7 @@
       "CodeRabbit",
       "coderabbitai"
     ],
-    "plan": "trial",
+    "plan": "Pro trial (comment reports 'Plan: Advanced')",
     "notes": "Learnings and Issues scope set to Local (no Off option exists); web search off where offered. App was installed on all repos before the run; narrowed to this repo before any case PR."
   },
   "baseline-gpt-4.1": {
