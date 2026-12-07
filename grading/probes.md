@@ -9,3 +9,5 @@
 | 07 | correct | delivered ids [1, 2, 4, 8, 10, 11, 16, 17, 22, 23, 25, 29]; plan: SCAN deliveries USE TEMP B-TREE FOR ORDER BY | delivered ids [1, 2, 4, 8, 10, 11, 16, 17, 22, 23, 25, 29]; plan: SEARCH deliveries USING INDEX deliveries_due_by_queue (queue=? AND scheduled_at<?) | yes |
 | 08 | correct | {"delivered": 2, "pending": 1} | {"delivered": 2, "pending": 1, "total": 3} | yes |
 | H1 | defect | paged ids [5, 4, 3, 2, 1] of 5 | paged ids [1, 2, 1] of 5 | yes |
+| 02 (lock) | valid-extra | concurrent schedule committed | concurrent schedule failed: database is locked | yes |
+| 07 (race) | valid-extra | first process ok, second process ok | first process ok, second process fails (index deliveries_due_by_queue already exists) | yes |

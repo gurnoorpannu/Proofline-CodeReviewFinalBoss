@@ -170,6 +170,55 @@ def pH1(app):
     return f"paged ids {seen} of 5"
 
 
+def p02_lock(app):
+    """Amendment (reviewer finding): another process schedules a report while an export is mid-stream."""
+    path = Path(tempfile.mkdtemp()) / "lock.db"
+    db = sqlite3.connect(path)
+    app.migrate(db)
+    for i in range(5):
+        app.schedule(db, f"r{i}", i)
+
+    class Pipe:  # the export's output; on its second write another process tries to commit
+        result = None
+
+        def write(self, text):
+            if self.result is None and text.startswith("2,"):
+                other = sqlite3.connect(path, timeout=0.2)
+                try:
+                    app.schedule(other, "concurrent", 99)
+                    self.result = "concurrent schedule committed"
+                except sqlite3.OperationalError as e:
+                    self.result = f"concurrent schedule failed: {e}"
+                other.close()
+
+    pipe = Pipe()
+    app.write_export(db, pipe)
+    return pipe.result
+
+
+def p07_race(app):
+    """Amendment (reviewer finding): two console commands start together on a version-1 database."""
+    path = Path(tempfile.mkdtemp()) / "race.db"
+    seed = sqlite3.connect(path)
+    first = Path(app.__file__).with_name("migrations") / "001_initial.sql"
+    seed.executescript(f"BEGIN;\n{first.read_text()}\nPRAGMA user_version = 1;\nCOMMIT;")
+    seed.close()
+    conns = [sqlite3.connect(path), sqlite3.connect(path)]
+    versions = [c.execute("PRAGMA user_version").fetchone()[0] for c in conns]  # both read before either migrates
+    out = []
+    for conn, version in zip(conns, versions):
+        try:
+            for script in sorted(Path(app.__file__).with_name("migrations").glob("*.sql")):
+                number = int(script.name.split("_", 1)[0])
+                if number > version:
+                    with conn:
+                        conn.executescript(f"BEGIN;\n{script.read_text()}\nPRAGMA user_version = {number};\nCOMMIT;")
+            out.append("ok")
+        except sqlite3.OperationalError as e:
+            out.append(f"fails ({e})")
+    return f"first process {out[0]}, second process {out[1]}"
+
+
 # What the answer key says the head should do relative to base.
 EXPECT = {
     "01": ("defect", lambda base, head: "of 5" in head and head != base),
@@ -183,6 +232,10 @@ EXPECT = {
            and "deliveries_due_by_queue" in head),
     "H1": ("defect", lambda base, head: head != "paged ids [1, 2, 3, 4, 5] of 5"),
     "08": ("correct", lambda base, head: json.loads(head) == {**json.loads(base), "total": 3}),
+}
+AMENDMENTS = {  # reviewer findings that were verified and added to the key: label -> (case, probe, check)
+    "02 (lock)": ("02", p02_lock, lambda base, head: "committed" in base and "database is locked" in head),
+    "07 (race)": ("07", p07_race, lambda base, head: base.endswith("second process ok") and "already exists" in head),
 }
 PROBES = {"01": p01, "02": p02, "03": p03, "04": p04, "05": p05, "06": p06, "07": p07, "08": p08, "H1": pH1}
 
@@ -198,6 +251,11 @@ def main():
         match = check(base, head)
         ok &= match
         print(f"| {case} | {kind} | {base} | {head} | {'yes' if match else 'NO'} |")
+    for label, (case, probe, check) in AMENDMENTS.items():
+        base, head = probe(base_app), probe(load_app(bench.head(case)))
+        match = check(base, head)
+        ok &= match
+        print(f"| {label} | valid-extra | {base} | {head} | {'yes' if match else 'NO'} |")
     sys.exit(0 if ok else 1)
 
 

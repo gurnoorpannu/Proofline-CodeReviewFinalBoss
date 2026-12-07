@@ -142,9 +142,9 @@ class HarnessTest(unittest.TestCase):
         bench.cmd_blind()  # re-running keeps one line per review
         self.assertEqual(len((bench.GRADING / "grades.jsonl").read_text().splitlines()), 1)
         (bench.GRADING / "grades.jsonl").write_text(json.dumps(
-            {**stub, "defect": "caught", "false_alarms": 1}) + "\n")
+            {**stub, "defect": "caught", "false_alarms": 1, "claims": [{"label": "valid-extra", "claim": "x"}]}) + "\n")
         out = bench.table()
-        self.assertIn("| bot | caught +1FA | open | quota | — | — | — | — | — | 1/1 | 1 in 1 |", out)
+        self.assertIn("| bot | caught +1FA +1extra | open | quota | — | — | — | — | — | 1/1 | 1 in 1 |", out)
         self.assertIn("attempts: 3 · completed reviews: 1 · repeats: 1", out)
 
 

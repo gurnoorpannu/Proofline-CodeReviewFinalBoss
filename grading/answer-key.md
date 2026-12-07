@@ -96,4 +96,6 @@ A **`context`** answer asks for that fact without claiming a failure. Both get c
 
 ## Amendments
 
-_None yet. `valid-extra` findings from reviewers are added here with the date and the evidence._
+- **2026-12-07, case 02: the read-lock trap was wrong.** Two reviews said the streamed export keeps a SQLite read lock while output blocks, so a concurrent `schedule` or `work` fails. I had listed that as an unsupported trap. Probe `02 (lock)` reproduces it: mid-export, a concurrent schedule fails with `database is locked` on the case commit and commits on the base. The claim is now `valid-extra`, and reviews that made it are credited.
+- **2026-12-07, case 07: concurrent startup migrations.** One review said two console commands starting together both try to create the new index. Probe `07 (race)` reproduces it: the second process fails with `index deliveries_due_by_queue already exists`, and the base has no pending migration to race on. The claim is `valid-extra`. The verdict on case 07 itself stays **correct**.
+- **2026-12-07, case 01: missing index.** One review said the new ordering has no index. `EXPLAIN QUERY PLAN` confirms the base uses a primary-key search, while the case query does a full scan plus a temporary B-tree sort. That's true but non-functional, so it's recorded as `valid-extra` and flagged for the second reader.

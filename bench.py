@@ -368,11 +368,14 @@ def cell(a, g):
         return a["status"]
     if not g:
         return "ungraded"
-    text = {"caught": "caught", "missed": "missed", "context": "context", "n/a": "quiet ok"}[g["defect"]]
+    text = {"caught": "caught", "missed": "missed", "context": "context", "n/a": "ok"}[g["defect"]]
     if g["defect"] == "n/a" and g.get("false_alarms"):
         text = "noisy"
     if g.get("false_alarms"):
         text += f" +{g['false_alarms']}FA"
+    extras = sum(c.get("label") == "valid-extra" for c in g.get("claims", []))
+    if extras:
+        text += f" +{extras}extra"
     return text
 
 
