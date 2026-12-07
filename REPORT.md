@@ -115,3 +115,5 @@ _Pending AWS:_ PR → CI (`check.yml` packages and smoke-tests the commit) → `
 - Eight related changes to one small app are thin evidence. A provider that catches 5 of 6 defects and one that catches 3 of 6 can't be ranked with any confidence on this many cases.
 - Provider plans also differ: free tiers and trials may run smaller models or shallower reviews than paid plans.
 - Results describe each **tier as tested**, not the product at its best.
+- **The one result most likely to change:** Proofline's 1/3 on snapshot cases was measured with deployment facts in PR text and no linked environment. Proofline's product is built around linked environments, so a follow-up run that links an environment carrying the same facts could reverse this row. That run would need its own condition, because the other providers have no equivalent channel to receive the same facts.
+- **Blinding hides names, not style.** Each provider's comment format is recognisable, so the grading is name-blind but not fully blind. The pre-written key and the per-claim reasons in `grades.jsonl` are the guard against bias.
