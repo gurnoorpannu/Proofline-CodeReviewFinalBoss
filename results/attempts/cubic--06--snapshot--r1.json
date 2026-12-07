@@ -1,0 +1,17 @@
+{
+  "id": "cubic--06--snapshot--r1",
+  "provider": "cubic",
+  "case": "06",
+  "condition": "snapshot",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-cubic",
+  "pr": 14,
+  "url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/14",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+  "trigger": "auto on PR open",
+  "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
+  "opened_at": "2026-12-07T12:09:31Z",
+  "status": "open"
+}
