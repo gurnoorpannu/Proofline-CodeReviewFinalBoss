@@ -13,5 +13,8 @@
   "trigger": "auto on PR open",
   "plan": "Pro trial (comment reports 'Plan: Advanced')",
   "opened_at": "2026-12-07T12:25:07Z",
-  "status": "open"
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:25:19Z",
+  "collected_at": "2026-12-07T12:41:45Z",
+  "evidence": "results/evidence/coderabbit--05--snapshot--r1.json"
 }
