@@ -104,11 +104,26 @@ Five grades are marked `"ambiguous": true` in `grading/grades.jsonl`. None chang
 | `bcb733` | case 07 → ok + valid-extra | Race reproduced; the separate lock-during-index-build note was not counted. |
 | `5626b1` | case 06 snapshot → caught | It names the failure but never cites the snapshot's elm facts. If a snapshot match must cite them, Proofline's snapshot score becomes 0/3. |
 
-## Live deployment trace
+## Deployment trace
 
-_Pending AWS:_ PR → CI (`check.yml` packages and smoke-tests the commit) → `aws.yml` deploys to Lambda → `deploy.py verify` invocation receipt.
+**What ran and what didn't.** The AWS account created for this run was suspended at signup. GCP needs an active billing account, and none was available. So the trace covers **PR → CI → a verified invocation of the packaged handler**, and stops short of a cloud deployment. The GCP deploy path is built and runs in CI up to the cloud step (`gcp/deploy.py`, `.github/workflows/gcp.yml`, `docs/gcp.md`). It reuses the starter's handler and verify check unchanged and needs only a billing account to run.
 
-**Where the facts come from:** the Lambda receipt is the only live AWS fact. The two-site records in cases 04–06 are synthetic simulator snapshots. Probe results are local runs of the pinned commits.
+**The commit traced:** case 03 ("Batch queued deliveries"), the defect all four reviewers caught. [PR #1](https://github.com/gurnoorpannu/Proofline-CodeReviewFinalBoss/pull/1) carries it unchanged.
+
+| Step | Evidence | What it shows |
+| --- | --- | --- |
+| 1. PR opened with case 03's change | commit `7d3b3cb` on [PR #1](https://github.com/gurnoorpannu/Proofline-CodeReviewFinalBoss/pull/1) | The exact patch the reviewers saw |
+| 2. CI packages the Lambda stack and invokes the handler | [run 47832891149 — **failed**](https://github.com/gurnoorpannu/Proofline-CodeReviewFinalBoss/actions/runs/47832891149) | `Deployment verification failed … 'delivered_this_run': 0, 'receipt_at': None, 'summary': {'delivered': 0, 'pending': 1}`. One due report was not delivered. |
+| 3. The reviewers' fix applied | commit `15bd54d`: `range(0, len(jobs), batch_size)`, as suggested in [cubic's comment](https://github.com/gurnoorpannu/arb-iso-cubic/pull/6#discussion_r4824845924) (the other three said the same) | Review → change |
+| 4. CI invokes the packaged handler again | [run 47833007638 — **passed**](https://github.com/gurnoorpannu/Proofline-CodeReviewFinalBoss/actions/runs/47833007638) | `'delivered_this_run': 1, 'receipt_at': 101, 'summary': {'delivered': 1, 'pending': 0}`, checked by the starter's `verify_response` |
+| 5. Deploy to a cloud account | **not run** | AWS suspended at signup; GCP billing unavailable |
+
+**Where the facts come from:**
+- **Live:** steps 2 and 4 come from GitHub Actions runners executing the *packaged* artifact. That's the inline CloudFormation Lambda code the deploy step would upload, run in a fresh interpreter. The commit in each response is GitHub's PR merge commit (`refs/pull/1/merge`), which is what CI checks out.
+- **Not live:** no cloud invocation happened, so there is no Lambda or Cloud Run request ID. The `local-smoke` request ID in the responses says so.
+- **Synthetic:** the two-site records in cases 04–06 are simulator snapshots.
+
+**What a cloud deploy would add:** the runtime identity (OIDC role or federated service account), the platform's request ID and logs, and proof that the artifact behaves the same off the runner. `docs/gcp.md` lists the exact commands.
 
 ## A limitation that could change the conclusion
 
