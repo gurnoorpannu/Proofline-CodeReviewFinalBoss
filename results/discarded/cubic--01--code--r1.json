@@ -1,0 +1,17 @@
+{
+  "id": "cubic--01--code--r1",
+  "provider": "cubic",
+  "case": "01",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-run-cubic",
+  "pr": 1,
+  "url": "https://github.com/gurnoorpannu/arb-run-cubic/pull/1",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "b42257746fa78caad922340082a2a27ed00cdeb8",
+  "trigger": "auto on PR open",
+  "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
+  "opened_at": "2026-12-07T11:12:22Z",
+  "status": "open"
+}

@@ -1,16 +1,16 @@
 {
   "proofline": {
-    "repo": "gurnoorpannu/arb-run-proofline",
+    "repo": "gurnoorpannu/arb-iso-proofline",
     "trigger": null,
     "bots": [],
     "names": [
       "Proofline"
     ],
     "plan": "hosted review credit",
-    "notes": "Bot login unknown until first review: empty bots list accepts any bot except GitHub Actions/Dependabot."
+    "notes": "Installed via proofline.sh GitHub app on this repo. Bot login recorded after first review."
   },
   "coderabbit": {
-    "repo": "gurnoorpannu/arb-run-coderabbit",
+    "repo": "gurnoorpannu/arb-iso-coderabbit",
     "trigger": null,
     "bots": [
       "coderabbitai[bot]"
@@ -20,7 +20,7 @@
       "coderabbitai"
     ],
     "plan": "trial",
-    "notes": "Turn off Learnings and 'search other repositories' in the CodeRabbit org settings; record here."
+    "notes": "Learnings and Issues scope set to Local (no Off option exists); web search off where offered. App was installed on all repos before the run; narrowed to this repo before any case PR."
   },
   "baseline-gpt-4.1": {
     "repo": "gurnoorpannu/arb-run-baseline-gpt41",
@@ -37,21 +37,25 @@
     "notes": "Plain LLM baseline: baseline/review.py run by GitHub Actions. No tools, no search, no memory across PRs. Prompt frozen in baseline/review.py before any case ran."
   },
   "greptile": {
-    "repo": "gurnoorpannu/arb-run-greptile",
+    "repo": "gurnoorpannu/arb-iso-greptile",
     "trigger": null,
-    "bots": [],
+    "bots": [
+      "greptile-apps[bot]"
+    ],
     "names": [
       "Greptile",
       "greptile-apps",
       "greptileai"
     ],
     "plan": "Starter free credits",
-    "notes": "Bot login recorded after first review."
+    "notes": "Onboarding: all PR actions off (no retrigger on new commits, no PR description edits, no auto-approve); comment scope defaults; no developer tools. App was briefly granted all repositories during signup and narrowed to this repo before any case PR; the harness repo was removed from its index."
   },
   "cubic": {
-    "repo": "gurnoorpannu/arb-run-cubic",
+    "repo": "gurnoorpannu/arb-iso-cubic",
     "trigger": null,
-    "bots": [],
+    "bots": [
+      "cubic-dev-ai[bot]"
+    ],
     "names": [
       "cubic",
       "cubic-dev-ai"

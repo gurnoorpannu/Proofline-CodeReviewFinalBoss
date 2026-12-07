@@ -30,6 +30,21 @@
 | Greptile | GitHub app, Starter credits | Not yet installed | — |
 | cubic | GitHub app, free tier (vendor-stated: 20 private PR reviews a month) | Not yet installed | — |
 
+## Isolation incident (2026-12-07)
+
+The first case-01 PR on each run repository was used as a canary. Which bots commented on each:
+
+| Run repo | Bots that commented |
+| --- | --- |
+| proofline | CodeRabbit, cubic (Proofline had not answered after 4 min) |
+| coderabbit | CodeRabbit, Greptile |
+| greptile | CodeRabbit, cubic |
+| cubic | CodeRabbit, cubic |
+
+CodeRabbit and cubic had access to every repository, and Greptile was installed on the wrong one. All four attempts were discarded and kept in `results/discarded/`. The four repositories were archived, so their PR history can't feed later reviews.
+
+Fresh repositories (`arb-iso-*`) were created, and `bench.py isolation` now checks every run repository with a non-case PR before any case is opened. Lesson for the next person: verify isolation with a harmless PR first, because the install screens default to "All repositories".
+
 ## Results
 
 _Pending._ Run `python3 bench.py table` and paste the output here. The table shows every provider × case cell, including no-response, quota, error and not-attempted. It lists distinct providers, distinct cases, completed reviews and repeats as separate counts.

@@ -1,6 +1,7 @@
 """Run AI pull request reviewers on the review cases and record every attempt.
 
     python3 bench.py setup   PROVIDER                 create its private run repository
+    python3 bench.py isolation [PROVIDER ..]          check each run repo hears only its own bot
     python3 bench.py open    PROVIDER [--cases ..] [--condition code|snapshot] [--run r1]
     python3 bench.py collect [PROVIDER]               save first responses that have settled
     python3 bench.py mark    ATTEMPT STATUS --note ..  quota / error / not-installed
@@ -164,6 +165,36 @@ def cmd_setup(provider):
     push(repo, BASE, "main")
     print(f"{repo}: main = pilot/base {BASE[:12]}")
     print(f"Next: install the {provider} reviewer on {repo} only, then: python3 bench.py open {provider}")
+
+
+def cmd_isolation(names):
+    """Open one harmless non-case PR per run repo and report which bots answered it.
+
+    Run this after installing reviewers and before `open`: a bot from another provider on a run
+    repository means an install is wider than one repository. The check PR never touches a case.
+    """
+    cfg = providers()
+    names = names or [n for n, c in cfg.items() if not c.get("model")]
+    known = {login: n for n, c in cfg.items() for login in c.get("bots", [])}
+    fixed = {"GIT_AUTHOR_DATE": "2026-12-06T00:00:00Z", "GIT_COMMITTER_DATE": "2026-12-06T00:00:00Z"}
+    git = lambda *a, input=None: run("git", "-C", upstream(), *a, input=input, env=fixed).strip()
+    blob = git("hash-object", "-w", "--stdin", input="Open a pull request against main for every change.\n")
+    tree = git("mktree", input=git("ls-tree", BASE) + f"\n100644 blob {blob}\tCONTRIBUTING.md\n")
+    sha = git("commit-tree", tree, "-p", BASE, "-m", "Add a contributing note")
+    for name in names:
+        repo = cfg[name]["repo"]
+        found = gh_json("pr", "list", "-R", repo, "--head", "isolation-check", "--state", "all", "--json", "number")
+        if not found:
+            push(repo, sha, "isolation-check")
+            run("gh", "pr", "create", "-R", repo, "--base", "main", "--head", "isolation-check",
+                "--title", "Add a contributing note", "--body", "Documentation only.")
+            print(f"{name}: check PR opened on {repo}; run this again in a few minutes")
+            continue
+        logins = {i["user"]["login"] for i in bot_items(repo, found[0]["number"], [])}
+        foreign = sorted(l for l in logins if known.get(l, name) != name)
+        own = set(cfg[name].get("bots", [])) & logins if cfg[name].get("bots") else logins - set(known)
+        verdict = "FOREIGN BOTS: " + ", ".join(foreign) if foreign else ("ok" if own else "own bot not seen yet")
+        print(f"{name:<12} {repo:<40} bots seen: {sorted(logins) or '-'}  -> {verdict}")
 
 
 def pr_body(case, condition):
@@ -368,6 +399,7 @@ def main(argv=None):
     m.add_argument("attempt")
     m.add_argument("status", choices=["quota", "error", "not-installed"])
     m.add_argument("--note", required=True, help="what happened, with a link if there is one")
+    sub.add_parser("isolation").add_argument("providers", nargs="*")
     sub.add_parser("status")
     sub.add_parser("blind")
     sub.add_parser("table")
@@ -380,6 +412,8 @@ def main(argv=None):
         cmd_collect(args.provider)
     elif args.command == "mark":
         cmd_mark(args.attempt, args.status, args.note)
+    elif args.command == "isolation":
+        cmd_isolation(args.providers)
     elif args.command == "status":
         cmd_status()
     elif args.command == "blind":
