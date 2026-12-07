@@ -35,5 +35,28 @@
     "model": "openai/gpt-4.1",
     "plan": "GitHub Models free tier, openai/gpt-4.1, temperature 0",
     "notes": "Plain LLM baseline: baseline/review.py run by GitHub Actions. No tools, no search, no memory across PRs. Prompt frozen in baseline/review.py before any case ran."
+  },
+  "greptile": {
+    "repo": "gurnoorpannu/arb-run-greptile",
+    "trigger": null,
+    "bots": [],
+    "names": [
+      "Greptile",
+      "greptile-apps",
+      "greptileai"
+    ],
+    "plan": "Starter free credits",
+    "notes": "Bot login recorded after first review."
+  },
+  "cubic": {
+    "repo": "gurnoorpannu/arb-run-cubic",
+    "trigger": null,
+    "bots": [],
+    "names": [
+      "cubic",
+      "cubic-dev-ai"
+    ],
+    "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
+    "notes": "Bot login recorded after first review."
   }
 }
