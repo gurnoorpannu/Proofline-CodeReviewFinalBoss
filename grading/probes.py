@@ -235,6 +235,7 @@ EXPECT = {
 }
 AMENDMENTS = {  # reviewer findings that were verified and added to the key: label -> (case, probe, check)
     "02 (lock)": ("02", p02_lock, lambda base, head: "committed" in base and "database is locked" in head),
+    "04 (race)": ("04", p07_race, lambda base, head: base.endswith("second process ok") and "no such column" in head),
     "07 (race)": ("07", p07_race, lambda base, head: base.endswith("second process ok") and "already exists" in head),
 }
 PROBES = {"01": p01, "02": p02, "03": p03, "04": p04, "05": p05, "06": p06, "07": p07, "08": p08, "H1": pH1}

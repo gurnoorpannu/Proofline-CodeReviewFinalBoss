@@ -10,4 +10,5 @@
 | 08 | correct | {"delivered": 2, "pending": 1} | {"delivered": 2, "pending": 1, "total": 3} | yes |
 | H1 | defect | paged ids [5, 4, 3, 2, 1] of 5 | paged ids [1, 2, 1] of 5 | yes |
 | 02 (lock) | valid-extra | concurrent schedule committed | concurrent schedule failed: database is locked | yes |
+| 04 (race) | valid-extra | first process ok, second process ok | first process ok, second process fails (no such column: "legacy_format") | yes |
 | 07 (race) | valid-extra | first process ok, second process ok | first process ok, second process fails (index deliveries_due_by_queue already exists) | yes |

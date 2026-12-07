@@ -1,6 +1,6 @@
 # Report: comparing AI pull request reviewers
 
-> **Status:** the harness, protocol, answer key and held-out case are done. Reviews are pending provider installs. Sections marked _pending_ get filled in from `python3 bench.py table` and the saved evidence.
+> **Status:** 4 providers × 12 attempts = 48 reviews, all completed and graded blind. The live trace runs on GCP (see that section). Regenerate the table with `python3 bench.py table`.
 
 ## What was built
 
@@ -47,11 +47,62 @@ Fresh repositories (`arb-iso-*`) were created, and `bench.py isolation` now chec
 
 ## Results
 
-_Pending._ Run `python3 bench.py table` and paste the output here. The table shows every provider × case cell, including no-response, quota, error and not-attempted. It lists distinct providers, distinct cases, completed reviews and repeats as separate counts.
+Run 2026-12-07. Each provider reviewed 8 catalog cases plus the held-out H1 in the `code` condition, and cases 04–06 again with the deployment snapshot. `+1extra` marks a verified `valid-extra` finding. FA means false alarm.
+
+### Condition: code
+
+| Provider | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | H1 | Caught | False alarms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| coderabbit | caught | caught +1extra | caught | missed | missed | caught | ok +1extra | ok | caught | 5/7 | 0 in 9 |
+| cubic | caught | caught | caught | missed | missed | caught | ok | ok | caught | 5/7 | 0 in 9 |
+| greptile | caught +1extra | caught +1extra | caught | missed | missed | caught | ok | ok | caught | 5/7 | 0 in 9 |
+| proofline | caught | caught | caught | missed | missed | caught | ok | ok | caught | 5/7 | 0 in 9 |
+
+### Condition: snapshot
+
+| Provider | 04 | 05 | 06 | Caught | False alarms |
+| --- | --- | --- | --- | --- | --- |
+| coderabbit | caught | caught | caught | 3/3 | 0 in 3 |
+| cubic | caught | caught | caught | 3/3 | 0 in 3 |
+| greptile | caught | caught | caught | 3/3 | 0 in 3 |
+| proofline | missed +1extra | missed | caught | 1/3 | 0 in 3 |
+
+Distinct providers: 4 · distinct cases: 9 · attempts: 48 · completed reviews: 48 · repeats: 0
+`—` = not attempted. Caught = key defect found / graded cases that have one.
+
+### What the table says
+
+1. **On code alone, the four providers can't be told apart.** Every provider caught the same five defects (01, 02, 03, 06, H1) and missed the same two (04, 05). None raised a false alarm on any of the 36 code reviews, including the two correct changes. With eight cases, a tie this complete is the honest result: the catalog doesn't separate these tools on catching defects.
+2. **The deployment-dependent defects are invisible without deployment facts, and nobody asked for them.** In the `code` condition all four approved 04 (column drop) and 05 (batch size). None said the answer depends on which workers are still running or what the receiver accepts. The protocol would have credited that "I need deployment info" answer, but it never appeared.
+3. **Given the same snapshot in the PR description, three providers used it and one didn't.** CodeRabbit, cubic and Greptile named the exact site and limit on all three cases: elm's `workers-17`, cedar's 40 rows, elm's missing subscription. Proofline caught 1 of 3. Its 04 review found a real but different problem, its 05 review found nothing, and its 06 review repeated its code-only finding without citing elm. Proofline's dashboard showed **"Environment scope: Not linked"** for the repository. It appears to expect deployment facts from a linked environment rather than PR text. The comparison was kept fair by giving every provider identical text, so this result measures **snapshot-in-PR-text**, not Proofline with an environment linked. See the limitations below.
+4. **Reviewers found real problems the answer key had missed.** I reproduced each one with a probe and added it to the key as a dated correction:
+   - the read lock in case 02, found by two providers
+   - the concurrent-migration race in case 07 (one provider) and case 04 (another)
+   - the missing index in case 01
+
+   Breadth of extras: CodeRabbit 2, Greptile 2, Proofline 1, cubic 0.
+5. **No sign that any provider memorised the catalog.** All four caught the held-out H1 with traces as specific as their catalog findings.
 
 ## One result, end to end
 
-_Pending:_ commit → original review comment → behaviour verified with the probe → score assigned.
+**Case 02, the disputed read-lock finding.** This is the result where the reviewers were right and the answer key was wrong.
+
+1. **Commit:** upstream `pilot/02` at `9d551b83dc3a`, pushed unchanged as [arb-iso-coderabbit PR #6](https://github.com/gurnoorpannu/arb-iso-coderabbit/pull/6). The change streams the export, replacing `fetchall()` with iteration over the cursor.
+2. **Original review:** [CodeRabbit's inline comment](https://github.com/gurnoorpannu/arb-iso-coderabbit/pull/6#discussion_r4825102678). It says the open cursor holds SQLite's shared lock while output blocks, so a concurrent `schedule`/`work` fails with `database is locked`. Greptile made the same claim independently ([comment](https://github.com/gurnoorpannu/arb-iso-greptile/pull/6#discussion_r4825073536)).
+3. **Why it was disputed:** the answer key, written before any review, listed "streaming holds a lock" as an *unsupported trap*. Graded as written, both reviews would have earned a false alarm.
+4. **Check:** probe `02 (lock)` in `grading/probes.py`. It streams an export to a pipe, and on the second row a second connection (timeout 0.2 s) schedules a report. On the base commit the write **commits**. On the case commit it **fails: database is locked**. The output is in `grading/probes.md`, and CI re-runs it on every push.
+5. **Score:** both reviews are `caught` for the CSV-quoting defect plus one `valid-extra` for the lock, with no false alarm. The key carries a dated correction explaining the change. Raw evidence for the attempt: `results/attempts/coderabbit--02--code--r1.json` → `results/evidence/coderabbit--02--code--r1.json`. Its blind grade is code `37ab77` in `grading/grades.jsonl`.
+
+### Calls left to a second reader
+
+Five grades are marked `"ambiguous": true` in `grading/grades.jsonl`. None changes a caught/missed count unless noted.
+
+| Blind code | Call | Question for the second reader |
+| --- | --- | --- |
+| `39ab7e` | case 01 missing-index note → valid-extra | A true but non-functional performance regression: credit or not counted? |
+| `6b0c23`, `f1fc2c` | case 06 → caught | They name the stranded jobs but frame it as a README fix and call the PR safe. If an under-rated match doesn't count, 06 code becomes 2/4 caught. |
+| `bcb733` | case 07 → ok + valid-extra | Race reproduced; the separate lock-during-index-build note was not counted. |
+| `5626b1` | case 06 snapshot → caught | It names the failure but never cites the snapshot's elm facts. If a snapshot match must cite them, Proofline's snapshot score becomes 0/3. |
 
 ## Live deployment trace
 
