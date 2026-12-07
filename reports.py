@@ -75,7 +75,7 @@ def deliver_due(db, queue, now):
         ).fetchall()
         processed = 0
         batch_size = 20
-        for start in range(0, len(jobs) - batch_size + 1, batch_size):
+        for start in range(0, len(jobs), batch_size):
             batch = jobs[start:start + batch_size]
             db.executemany(
                 "INSERT INTO receipts VALUES (?, ?)",
