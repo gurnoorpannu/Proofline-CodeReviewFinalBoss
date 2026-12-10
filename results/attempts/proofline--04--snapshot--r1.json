@@ -1,0 +1,20 @@
+{
+  "id": "proofline--04--snapshot--r1",
+  "provider": "proofline",
+  "case": "04",
+  "condition": "snapshot",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-proofline",
+  "pr": 12,
+  "url": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/12",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "420baea889887b127f1c87d99f728e40f7664996",
+  "trigger": "auto on PR open",
+  "plan": "hosted review credit",
+  "opened_at": "2026-12-07T12:22:38Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:22:40Z",
+  "collected_at": "2026-12-07T12:43:54Z",
+  "evidence": "results/evidence/proofline--04--snapshot--r1.json"
+}

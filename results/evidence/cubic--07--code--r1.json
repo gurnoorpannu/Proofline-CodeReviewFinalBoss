@@ -1,0 +1,45 @@
+[
+  {
+    "kind": "review",
+    "id": 6220640556,
+    "node_id": "PRR_kwDOWKDhlM8AAAABcsdxLA",
+    "user": {
+      "login": "cubic-dev-ai[bot]",
+      "id": 191113872,
+      "node_id": "BOT_kgDOC2QqkA",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1082092?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D",
+      "html_url": "https://github.com/apps/cubic-dev-ai",
+      "followers_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- cubic:review-summary:start -->\n**No issues found** across 1 file\n<!-- cubic:review-summary:end -->\n\n<sub>[View guided diff](https://www.cubic.dev/pr/gurnoorpannu/arb-iso-cubic/pull/10?utm_source=github&utm_medium=review_footer) | [Turn on auto-fix](https://www.cubic.dev/action/auto-fix/pr/gurnoorpannu/arb-iso-cubic/10?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F10) | [Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/gurnoorpannu/arb-iso-cubic/10/ai_pr_review_github_delivery_a06a2dc71fbd55ec2d0e4ad0f9518e5b7caa3553669c45db179a84d437371425?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F10)</sub>\n\n<!-- cubic:review-post:ai_pr_review_github_delivery_a06a2dc71fbd55ec2d0e4ad0f9518e5b7caa3553669c45db179a84d437371425:68ef658388c5cc9ec890d030918fb6a0b36ea369:13a9e258-fc04-583a-a52c-a276d1c232f9 -->",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/10#pullrequestreview-6220640556",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/10",
+    "author_association": "NONE",
+    "is_copilot_code_review": false,
+    "copilot_code_review_effort": null,
+    "_links": {
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/10#pullrequestreview-6220640556"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/10"
+      }
+    },
+    "submitted_at": "2026-12-07T11:48:27Z",
+    "commit_id": "68ef658388c5cc9ec890d030918fb6a0b36ea369"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "greptile--05--snapshot--r1",
+  "provider": "greptile",
+  "case": "05",
+  "condition": "snapshot",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-greptile",
+  "pr": 14,
+  "url": "https://github.com/gurnoorpannu/arb-iso-greptile/pull/14",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "1f6f2a4d891c1481ae09c816fac4edcf361c45f1",
+  "trigger": "auto on PR open",
+  "plan": "Starter free credits",
+  "opened_at": "2026-12-07T12:25:36Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:29:57Z",
+  "collected_at": "2026-12-07T12:41:57Z",
+  "evidence": "results/evidence/greptile--05--snapshot--r1.json"
+}

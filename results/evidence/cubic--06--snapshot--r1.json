@@ -1,0 +1,118 @@
+[
+  {
+    "kind": "review",
+    "id": 6220951365,
+    "node_id": "PRR_kwDOWKDhlM8AAAABcswvRQ",
+    "user": {
+      "login": "cubic-dev-ai[bot]",
+      "id": 191113872,
+      "node_id": "BOT_kgDOC2QqkA",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1082092?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D",
+      "html_url": "https://github.com/apps/cubic-dev-ai",
+      "followers_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- cubic:review-summary:start -->\n**1 issue found** across 1 file\n<!-- cubic:review-summary:end -->\n\n<details>\n<summary>Prompt for AI agents (unresolved issues)</summary>\n\n```text\n\nCheck if these issues are valid \u2014 if so, understand the root cause of each and fix them. When an issue isn't valid or won't be fixed in this PR, reply in its thread with the reason and then resolve the thread. If appropriate, use sub-agents to investigate and fix each issue separately.\n\n\n<file name=\"reports.py\">\n\n<violation number=\"1\" location=\"reports.py:9\">\nP1: ` schedule()` now routes every new job to `report-dispatch`, but Elm still consumes only `reports`, so its due deliveries remain pending. Add Elm's dispatch consumer before enabling this route.</violation>\n</file>\n```\n\n</details>\n\n<sub>Reply with feedback, questions, or to request a fix.<br /><br />[View guided diff](https://www.cubic.dev/pr/gurnoorpannu/arb-iso-cubic/pull/14?utm_source=github&utm_medium=review_footer) | [Turn on auto-fix](https://www.cubic.dev/action/auto-fix/pr/gurnoorpannu/arb-iso-cubic/14?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F14) | [Re-trigger cubic](https://www.cubic.dev/action/re-review/pr/gurnoorpannu/arb-iso-cubic/14/ai_pr_review_github_delivery_0f2258d2224ddeeca2610cc145a3832cb50f93014f5f446c05fad16df5af7dc3?returnTo=https%3A%2F%2Fgithub.com%2Fgurnoorpannu%2Farb-iso-cubic%2Fpull%2F14)</sub>\n\n<!-- cubic:review-post:ai_pr_review_github_delivery_0f2258d2224ddeeca2610cc145a3832cb50f93014f5f446c05fad16df5af7dc3:fcb0c2a94196532d3d49af8d99d731474b00c1c2:210b79f7-5083-5ae3-af9f-d96824713a88 -->",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/14#pullrequestreview-6220951365",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/14",
+    "author_association": "NONE",
+    "is_copilot_code_review": false,
+    "copilot_code_review_effort": null,
+    "_links": {
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/14#pullrequestreview-6220951365"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/14"
+      }
+    },
+    "submitted_at": "2026-12-07T12:10:35Z",
+    "commit_id": "fcb0c2a94196532d3d49af8d99d731474b00c1c2"
+  },
+  {
+    "kind": "inline",
+    "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825088574",
+    "pull_request_review_id": 6220951365,
+    "id": 4825088574,
+    "node_id": "PRRC_kwDOWKDhlM8AAAABH5kCPg",
+    "diff_hunk": "@@ -6,7 +6,7 @@\n from pathlib import Path\n \n \n-DELIVERY_QUEUE = \"reports\"\n+DELIVERY_QUEUE = \"report-dispatch\"",
+    "path": "reports.py",
+    "commit_id": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+    "original_commit_id": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+    "user": {
+      "login": "cubic-dev-ai[bot]",
+      "id": 191113872,
+      "node_id": "BOT_kgDOC2QqkA",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1082092?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D",
+      "html_url": "https://github.com/apps/cubic-dev-ai",
+      "followers_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/cubic-dev-ai%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- cubic:v=32f14a5e-8bd5-4921-8511-2af5fe489f71 -->\n<!-- cubic:review-run=210b79f7-5083-5ae3-af9f-d96824713a88 -->\n<!-- metadata:{\"confidence\":10} -->\nP1: ` schedule()` now routes every new job to `report-dispatch`, but Elm still consumes only `reports`, so its due deliveries remain pending. Add Elm's dispatch consumer before enabling this route.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n```text\nCheck if this issue is valid \u2014 if so, understand the root cause and fix it. When an issue isn't valid or won't be fixed in this PR, reply in its thread with the reason and then resolve the thread. At reports.py, line 9:\n\n<comment>` schedule()` now routes every new job to `report-dispatch`, but Elm still consumes only `reports`, so its due deliveries remain pending. Add Elm's dispatch consumer before enabling this route.</comment>\n\n<file context>\n@@ -6,7 +6,7 @@\n \n \n-DELIVERY_QUEUE = \"reports\"\n+DELIVERY_QUEUE = \"report-dispatch\"\n EXPORT_BATCH_SIZE = 25\n \n</file context>\n```\n\n</details>\n\n<a href=\"https://www.cubic.dev/action/fix/violation/32f14a5e-8bd5-4921-8511-2af5fe489f71\" target=\"_blank\" rel=\"noopener noreferrer\" data-no-image-dialog=\"true\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cubic.dev/buttons/fix-with-cubic-dark.svg\">\n    <source media=\"(prefers-color-scheme: light)\" srcset=\"https://cubic.dev/buttons/fix-with-cubic-light.svg\">\n    <img alt=\"Fix with cubic\" src=\"https://cubic.dev/buttons/fix-with-cubic-dark.svg\">\n  </picture>\n</a>",
+    "created_at": "2026-12-07T12:10:35Z",
+    "updated_at": "2026-12-07T12:10:46Z",
+    "html_url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/14#discussion_r4825088574",
+    "pull_request_url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/14",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825088574"
+      },
+      "html": {
+        "href": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/14#discussion_r4825088574"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/14"
+      }
+    },
+    "reactions": {
+      "url": "https://api.github.com/repos/gurnoorpannu/arb-iso-cubic/pulls/comments/4825088574/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "start_line": null,
+    "original_start_line": null,
+    "start_side": null,
+    "line": 9,
+    "original_line": 9,
+    "side": "RIGHT",
+    "author_association": "NONE",
+    "original_position": 5,
+    "position": 5,
+    "subject_type": "line",
+    "is_copilot_code_review": false,
+    "copilot_code_review_severity": null,
+    "copilot_code_review_sources": []
+  }
+]

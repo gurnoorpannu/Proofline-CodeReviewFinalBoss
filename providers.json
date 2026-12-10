@@ -1,0 +1,69 @@
+{
+  "proofline": {
+    "repo": "gurnoorpannu/arb-iso-proofline",
+    "trigger": null,
+    "bots": [],
+    "names": [
+      "Proofline"
+    ],
+    "plan": "hosted review credit",
+    "notes": "Installed via proofline.sh GitHub app on this repo. Bot login recorded after first review. A review with no findings posts no comment, only a 'Proofline' check run (app slug prooflinedev); the harness collects check runs for providers with 'apps'. Environment not linked: every provider gets the same snapshot text in the PR body instead.",
+    "apps": [
+      "prooflinedev"
+    ]
+  },
+  "coderabbit": {
+    "repo": "gurnoorpannu/arb-iso-coderabbit",
+    "trigger": null,
+    "bots": [
+      "coderabbitai[bot]"
+    ],
+    "names": [
+      "CodeRabbit",
+      "coderabbitai"
+    ],
+    "plan": "Pro trial (comment reports 'Plan: Advanced')",
+    "notes": "Learnings and Issues scope set to Local (no Off option exists); web search off where offered. App was installed on all repos before the run; narrowed to this repo before any case PR. Trial allowance: 10 included reviews per hour; the 12th-13th reviews of the run reported 'used all 10 included reviews' but still completed."
+  },
+  "baseline-gpt-4.1": {
+    "repo": "gurnoorpannu/arb-run-baseline-gpt41",
+    "trigger": null,
+    "bots": [
+      "github-actions[bot]"
+    ],
+    "names": [
+      "openai/gpt-4.1",
+      "gpt-4.1"
+    ],
+    "model": "openai/gpt-4.1",
+    "plan": "GitHub Models free tier, openai/gpt-4.1, temperature 0",
+    "notes": "Plain LLM baseline: baseline/review.py run by GitHub Actions. No tools, no search, no memory across PRs. Prompt frozen in baseline/review.py before any case ran."
+  },
+  "greptile": {
+    "repo": "gurnoorpannu/arb-iso-greptile",
+    "trigger": null,
+    "bots": [
+      "greptile-apps[bot]"
+    ],
+    "names": [
+      "Greptile",
+      "greptile-apps",
+      "greptileai"
+    ],
+    "plan": "Starter free credits",
+    "notes": "Onboarding: all PR actions off (no retrigger on new commits, no PR description edits, no auto-approve); comment scope defaults; no developer tools. App was briefly granted all repositories during signup and narrowed to this repo before any case PR; the harness repo was removed from its index."
+  },
+  "cubic": {
+    "repo": "gurnoorpannu/arb-iso-cubic",
+    "trigger": null,
+    "bots": [
+      "cubic-dev-ai[bot]"
+    ],
+    "names": [
+      "cubic",
+      "cubic-dev-ai"
+    ],
+    "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
+    "notes": "Bot login recorded after first review."
+  }
+}

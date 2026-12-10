@@ -1,0 +1,20 @@
+{
+  "id": "coderabbit--07--code--r1",
+  "provider": "coderabbit",
+  "case": "07",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-coderabbit",
+  "pr": 11,
+  "url": "https://github.com/gurnoorpannu/arb-iso-coderabbit/pull/11",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "68ef658388c5cc9ec890d030918fb6a0b36ea369",
+  "trigger": "auto on PR open",
+  "plan": "trial",
+  "opened_at": "2026-12-07T12:06:51Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:06:59Z",
+  "collected_at": "2026-12-07T12:24:28Z",
+  "evidence": "results/evidence/coderabbit--07--code--r1.json"
+}

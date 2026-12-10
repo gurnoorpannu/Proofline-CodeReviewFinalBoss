@@ -1,3 +1,29 @@
+# AI Review Benchmarks: my run
+
+> The challenge brief is unchanged below. This section explains how to operate the benchmark built on top of it.
+
+- **Rules:** [PROTOCOL.md](PROTOCOL.md) was frozen before any review was collected.
+- **Harness:** `bench.py` uses only the standard library, plus `git` and the GitHub CLI. Tests: `python3 -m unittest discover tests`.
+
+```sh
+python3 bench.py setup coderabbit            # private run repo with only the app (pilot/base)
+# install that one reviewer on that one repo
+python3 bench.py open coderabbit             # one PR per case, recorded in results/attempts/
+python3 bench.py collect                     # re-run until every attempt is final
+python3 bench.py mark coderabbit--05--code--r1 quota --note "trial limit, link"
+python3 bench.py blind                       # provider-hidden reviews for grading
+python3 bench.py table                       # provider x case coverage table
+python3 bench.py stats                       # recall, precision, bootstrap intervals (--strict: ambiguous calls against)
+```
+
+**Adding a reviewer:** add an entry to `providers.json` with its run repo, bot login and optional trigger comment, then run `setup` and `open`.
+
+**Resuming an interrupted run:** run the same command again. Recorded attempts are skipped. A PR opened just before a crash is found and reused, not duplicated.
+
+**Tracing a score back:** each attempt's grade links to its `results/attempts/<id>.json` file, which holds the PR URL and pinned commits, and to `results/evidence/<id>.json`, which holds the raw bot output.
+
+---
+
 # AI Review Benchmarks
 
 **Build a system for comparing AI pull request reviewers, then use it to run as many distinct reviewers as you can on the same changes.** We give you a Python application, eight review cases, and a way to deploy the application to AWS. You own the experiment: how to add a reviewer, what each reviewer sees, how to capture its first response, and how to decide whether a finding is right.

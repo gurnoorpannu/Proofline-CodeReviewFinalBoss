@@ -1,0 +1,20 @@
+{
+  "id": "proofline--08--code--r1",
+  "provider": "proofline",
+  "case": "08",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-proofline",
+  "pr": 11,
+  "url": "https://github.com/gurnoorpannu/arb-iso-proofline/pull/11",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "f869d7c350ead2a39bbb37b1e5b24aa4cbaa790a",
+  "trigger": "auto on PR open",
+  "plan": "hosted review credit",
+  "opened_at": "2026-12-07T12:00:26Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:00:29Z",
+  "collected_at": "2026-12-07T12:22:23Z",
+  "evidence": "results/evidence/proofline--08--code--r1.json"
+}

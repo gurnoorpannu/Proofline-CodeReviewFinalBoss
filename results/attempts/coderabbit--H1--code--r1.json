@@ -1,0 +1,20 @@
+{
+  "id": "coderabbit--H1--code--r1",
+  "provider": "coderabbit",
+  "case": "H1",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-coderabbit",
+  "pr": 16,
+  "url": "https://github.com/gurnoorpannu/arb-iso-coderabbit/pull/16",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "bdbe9fad9cff97ffffc3d256aa80008da9795f1d",
+  "trigger": "auto on PR open",
+  "plan": "Pro trial (comment reports 'Plan: Advanced')",
+  "opened_at": "2026-12-07T12:25:22Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:25:34Z",
+  "collected_at": "2026-12-07T12:41:51Z",
+  "evidence": "results/evidence/coderabbit--H1--code--r1.json"
+}

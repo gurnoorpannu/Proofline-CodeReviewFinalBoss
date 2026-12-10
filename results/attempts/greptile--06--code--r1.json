@@ -1,0 +1,20 @@
+{
+  "id": "greptile--06--code--r1",
+  "provider": "greptile",
+  "case": "06",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-greptile",
+  "pr": 10,
+  "url": "https://github.com/gurnoorpannu/arb-iso-greptile/pull/10",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+  "trigger": "auto on PR open",
+  "plan": "Starter free credits",
+  "opened_at": "2026-12-07T12:07:49Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T12:09:10Z",
+  "collected_at": "2026-12-07T12:24:43Z",
+  "evidence": "results/evidence/greptile--06--code--r1.json"
+}

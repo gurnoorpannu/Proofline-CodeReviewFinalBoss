@@ -1,0 +1,20 @@
+{
+  "id": "cubic--06--code--r1",
+  "provider": "cubic",
+  "case": "06",
+  "condition": "code",
+  "run": "r1",
+  "repeat": false,
+  "repo": "gurnoorpannu/arb-iso-cubic",
+  "pr": 9,
+  "url": "https://github.com/gurnoorpannu/arb-iso-cubic/pull/9",
+  "base": "9b5ac64ab0d3ba414c5edec1e64fcdf8b3b19a1a",
+  "head": "fcb0c2a94196532d3d49af8d99d731474b00c1c2",
+  "trigger": "auto on PR open",
+  "plan": "Free tier (vendor-stated 20 private PR reviews/month)",
+  "opened_at": "2026-12-07T11:47:38Z",
+  "status": "reviewed",
+  "first_response_at": "2026-12-07T11:49:06Z",
+  "collected_at": "2026-12-07T12:03:58Z",
+  "evidence": "results/evidence/cubic--06--code--r1.json"
+}
