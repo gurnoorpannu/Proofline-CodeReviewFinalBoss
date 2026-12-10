@@ -1,6 +1,6 @@
 # Report: comparing AI pull request reviewers
 
-> **Status:** 4 providers × 12 attempts = 48 reviews, all completed and graded blind. The live trace runs on GCP (see that section). Regenerate the table with `python3 bench.py table`.
+> **Status:** 4 providers × 12 attempts = 48 reviews, all completed and graded blind. The deployment trace runs PR → CI → verified handler invocation; no cloud deploy was possible (see that section). Regenerate the table with `python3 bench.py table` and the intervals with `python3 bench.py stats`.
 
 ## What was built
 
@@ -21,14 +21,14 @@
 
 ## Provider log (limits found, for the next person)
 
-| Provider | How it runs | State on 2026-12-06 | Evidence |
+| Provider | How it runs | Final state (2026-12-07) | Evidence |
 | --- | --- | --- | --- |
-| Proofline | GitHub app, hosted review credit | Run repo ready (`arb-run-proofline`); app not yet installed | — |
-| CodeRabbit | GitHub app | **The Free plan only summarises private PRs**, with no line-by-line review, and allows 1 review per hour. A Pro trial is needed for real reviews. The app was installed on the whole account, so it must be narrowed to `arb-run-coderabbit` before any other provider runs, or it will comment on their PRs too. | Throwaway PR #1 in `arb-run-baseline-gpt41`: it summarised `add()` returning `a - b` without flagging it |
+| Proofline | GitHub app, hosted review credit | **12/12 reviewed** on `arb-iso-proofline`. A review with no findings posts only a check run (app `prooflinedev`), so the harness collects check runs too; otherwise a quiet pass would look like no response. Dashboard showed "Environment scope: Not linked". | `results/attempts/proofline--*` |
+| CodeRabbit | GitHub app | **12/12 reviewed** on `arb-iso-coderabbit` under the Pro trial. The trial reported "used all 10 included reviews" on reviews 12–13 but still completed them. **The Free plan only summarises private PRs**, with no line-by-line review, and allows 1 review per hour. A Pro trial is needed for real reviews. The app was installed on the whole account, so it must be narrowed to `arb-run-coderabbit` before any other provider runs, or it will comment on their PRs too. | Throwaway PR #1 in `arb-run-baseline-gpt41`: it summarised `add()` returning `a - b` without flagging it |
 | Plain-LLM baseline (GitHub Models, `openai/gpt-4.1`) | GitHub Actions workflow, [baseline/](baseline/) | **Blocked.** `models.github.ai` returned `HTTP 200 text/plain "OK"` for every request, both locally and from a GitHub-hosted runner, so no review can be produced. The code is ready to run against any chat-completions endpoint. | Actions run `47674097865` |
 | GitHub Copilot code review | Requested as a PR reviewer (`--add-reviewer @copilot`), no install needed | **Quota stop.** The review request is accepted, but Copilot replied that the requester "has insufficient remaining quota". The monthly allowance resets on the 1st. | Throwaway PR #2 in `arb-run-baseline-gpt41` |
-| Greptile | GitHub app, Starter credits | Not yet installed | — |
-| cubic | GitHub app, free tier (vendor-stated: 20 private PR reviews a month) | Not yet installed | — |
+| Greptile | GitHub app, Starter credits | **12/12 reviewed** on `arb-iso-greptile`. Signup briefly granted all repositories; narrowed before any case PR. PR actions (retrigger, description edits, auto-approve) turned off. | `results/attempts/greptile--*` |
+| cubic | GitHub app, free tier (vendor-stated: 20 private PR reviews a month) | **12/12 reviewed** on `arb-iso-cubic`, within the free allowance. | `results/attempts/cubic--*` |
 
 ## Isolation incident (2026-12-07)
 
@@ -83,6 +83,19 @@ Distinct providers: 4 · distinct cases: 9 · attempts: 48 · completed reviews:
    Breadth of extras: CodeRabbit 2, Greptile 2, Proofline 1, cubic 0.
 5. **No sign that any provider memorised the catalog.** All four caught the held-out H1 with traces as specific as their catalog findings.
 
+### Error bars: can any provider be told apart?
+
+`python3 bench.py stats` resamples the cases 10,000 times (paired: every provider gets the same draw, seed 0) and reports a 95% interval for recall and for every pairwise gap. Precision = right findings (key defects caught + verified extras) / (right findings + false alarms).
+
+| Condition | Recall, each provider | 95% CI | Precision | Pairwise gaps |
+| --- | --- | --- | --- | --- |
+| code (7 defects) | all four 5/7 | 43%–100% | 100% for all (0 false alarms) | all exactly 0: within noise |
+| snapshot (3 defects) | CodeRabbit, cubic, Greptile 3/3; Proofline 1/3 | 100% vs 0%–100% | 100% for all | Proofline's gap: 0% to +100%, **within noise** |
+
+- **On code, no winner.** The providers caught the identical set of cases, so every gap is exactly zero. The 43%–100% interval is the honest width of "5 of 7".
+- **On snapshot, Proofline's 1/3 is not a demonstrated gap.** With 3 cases the interval for the gap touches zero.
+- **The strict re-reading changes the picture** (`python3 bench.py stats --strict`, every ambiguous call counted against the provider): code recall spreads to CodeRabbit 5/7, Proofline 5/7, cubic 4/7, Greptile 3/7, all still within noise. Proofline's snapshot score drops to 0/3, and the gap is then +100% on every resample. With only 3 cases, that means "all three cases went the same way", not a reliable ranking. The second-reader calls below decide which reading stands.
+
 ## One result, end to end
 
 **Case 02, the disputed read-lock finding.** This is the result where the reviewers were right and the answer key was wrong.
@@ -95,7 +108,7 @@ Distinct providers: 4 · distinct cases: 9 · attempts: 48 · completed reviews:
 
 ### Calls left to a second reader
 
-Five grades are marked `"ambiguous": true` in `grading/grades.jsonl`. None changes a caught/missed count unless noted.
+Five grades are marked `"ambiguous": true` in `grading/grades.jsonl`. None changes a caught/missed count unless noted. The second reader fills in [grading/second-reader.md](grading/second-reader.md); `bench.py stats --strict` shows the result if every call goes against the provider.
 
 | Blind code | Call | Question for the second reader |
 | --- | --- | --- |

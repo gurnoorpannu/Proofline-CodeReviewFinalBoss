@@ -13,6 +13,7 @@ python3 bench.py collect                     # re-run until every attempt is fin
 python3 bench.py mark coderabbit--05--code--r1 quota --note "trial limit, link"
 python3 bench.py blind                       # provider-hidden reviews for grading
 python3 bench.py table                       # provider x case coverage table
+python3 bench.py stats                       # recall, precision, bootstrap intervals (--strict: ambiguous calls against)
 ```
 
 **Adding a reviewer:** add an entry to `providers.json` with its run repo, bot login and optional trigger comment, then run `setup` and `open`.

@@ -8,6 +8,7 @@
     python3 bench.py status                           list attempts
     python3 bench.py blind                            write provider-hidden reviews for grading
     python3 bench.py table                            print the coverage table
+    python3 bench.py stats [--strict]                 recall, precision and bootstrap intervals
 
 Every command can be re-run. Finished attempts are skipped, so an interrupted run resumes
 where it stopped. Needs Python 3.10+, git, and the GitHub CLI signed in. See PROTOCOL.md.
@@ -412,6 +413,59 @@ def table():
     return "\n".join(lines)
 
 
+def stats(samples=10000, seed=0, strict=False):
+    """Recall and precision per provider, with paired-bootstrap 95% intervals over cases.
+
+    Paired: every resample draws the same cases for every provider, so a gap between two
+    providers is judged on the cases they both reviewed. Seeded, so the output is reproducible.
+    strict=True re-reads every ambiguous call the harsh way: caught -> missed, extras dropped.
+    """
+    import random
+    attempts = [a for a in all_attempts() if not a["repeat"] and a["status"] == "reviewed"]
+    graded = grades()
+    lines = []
+    for condition in ("code", "snapshot"):
+        by = {}  # provider -> case -> grade
+        for a in attempts:
+            g = graded.get(a["id"])
+            if a["condition"] == condition and g:
+                if strict and g.get("ambiguous"):
+                    g = {**g, "defect": "missed" if g["defect"] == "caught" else g["defect"],
+                         "claims": [c for c in g.get("claims", []) if c.get("label") != "valid-extra"]}
+                by.setdefault(a["provider"], {})[a["case"]] = g
+        if not by:
+            continue
+        names = sorted(by)
+        shared = sorted(set.intersection(*(set(v) for v in by.values())))
+        bug_cases = [c for c in shared if any(by[p][c]["defect"] != "n/a" for p in names)]
+        caught = {p: [by[p][c]["defect"] == "caught" for c in bug_cases] for p in names}
+        rng = random.Random(seed)
+        draws = [[rng.randrange(len(bug_cases)) for _ in bug_cases] for _ in range(samples)]
+        ci = lambda xs: (sorted(xs)[int(0.025 * len(xs))], sorted(xs)[int(0.975 * len(xs)) - 1])
+        rate = lambda p, d: sum(caught[p][i] for i in d) / len(d)
+        lines += [f"\n### Condition: {condition} ({len(bug_cases)} cases with a defect, {len(shared)} shared cases)\n",
+                  "| Provider | Recall | 95% CI | Right findings | False alarms | Precision |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for p in names:
+            g = [by[p][c] for c in shared]
+            right = sum(caught[p]) + sum(c.get("label") == "valid-extra" for x in g for c in x.get("claims", []))
+            fa = sum(x.get("false_alarms") or 0 for x in g)
+            lo, hi = ci([rate(p, d) for d in draws])
+            prec = f"{right / (right + fa):.0%}" if right + fa else "n/a"
+            lines.append(f"| {p} | {sum(caught[p])}/{len(bug_cases)} | {lo:.0%}–{hi:.0%} | {right} | {fa} | {prec} |")
+        lines += ["", "| Pair | Recall gap | 95% CI of gap | Verdict |", "| --- | --- | --- | --- |"]
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                gaps = [rate(a, d) - rate(b, d) for d in draws]
+                lo, hi = ci(gaps)
+                gap = (sum(caught[a]) - sum(caught[b])) / len(bug_cases)
+                verdict = "within noise" if lo <= 0 <= hi else (f"{a} ahead" if lo > 0 else f"{b} ahead")
+                lines.append(f"| {a} vs {b} | {gap:+.0%} | {lo:+.0%} to {hi:+.0%} | {verdict} |")
+    lines += ["", f"Paired bootstrap over cases, {samples} resamples, seed {seed}"
+              + (". Strict reading: ambiguous calls counted against the provider." if strict else ".")]
+    return "\n".join(lines)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
@@ -431,6 +485,8 @@ def main(argv=None):
     sub.add_parser("status")
     sub.add_parser("blind")
     sub.add_parser("table")
+    sub.add_parser("stats").add_argument("--strict", action="store_true",
+                                         help="count every ambiguous call against the provider")
     args = p.parse_args(argv)
     if args.command == "setup":
         cmd_setup(args.provider)
@@ -448,6 +504,8 @@ def main(argv=None):
         cmd_blind()
     elif args.command == "table":
         print(table())
+    elif args.command == "stats":
+        print(stats(strict=args.strict))
 
 
 if __name__ == "__main__":

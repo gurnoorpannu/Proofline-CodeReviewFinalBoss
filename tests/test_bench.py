@@ -146,6 +146,10 @@ class HarnessTest(unittest.TestCase):
         out = bench.table()
         self.assertIn("| bot | caught +1FA +1extra | open | quota | — | — | — | — | — | 1/1 | 1 in 1 |", out)
         self.assertIn("attempts: 3 · completed reviews: 1 · repeats: 1", out)
+        self.assertIn("| bot | 1/1 | 100%–100% | 2 | 1 | 67% |", bench.stats(samples=50))
+        (bench.GRADING / "grades.jsonl").write_text(json.dumps(
+            {**stub, "defect": "caught", "false_alarms": 0, "ambiguous": True}) + "\n")
+        self.assertIn("| bot | 0/1 | 0%–0% |", bench.stats(samples=50, strict=True))
 
 
 if __name__ == "__main__":
